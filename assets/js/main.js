@@ -14,9 +14,12 @@
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
-  /* announcement bar inside the menu: once closed it stays closed in this browser */
-  function store(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
-  function read() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  /* announcement bar inside the menu: hidden for the rest of this visit only.
+     sessionStorage keeps it hidden while the visitor moves between pages in the
+     same tab, and a new visit shows the bar again. */
+  function store(v) { try { sessionStorage.setItem(KEY, v); } catch (e) {} }
+  function read() { try { return sessionStorage.getItem(KEY); } catch (e) { return null; } }
+  try { localStorage.removeItem(KEY); } catch (e) {}
   if (bar && read() === '1') bar.hidden = true;
   if (barClose) {
     barClose.addEventListener('click', function () {
