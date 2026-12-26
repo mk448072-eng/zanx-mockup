@@ -156,13 +156,13 @@
             <div class="cfg__sections" data-cfg="exec"></div>
           </div>
 
-          <div class="cfg__step" data-reveal>
+          <div class="cfg__step" data-reveal data-step="fabric">
             <div class="cfg__label"><span class="cfg__num">04</span><h2>نوع القماش</h2></div>
             <label class="fld"><span>الخامة</span><select data-cfg="fabric"></select></label>
           </div>
 
-          <div class="cfg__step" data-reveal>
-            <div class="cfg__label"><span class="cfg__num">05</span><h2>اللون الأساسي للقماش</h2></div>
+          <div class="cfg__step" data-reveal data-step="color">
+            <div class="cfg__label"><span class="cfg__num">05</span><h2 data-cfg="color-h">اللون الأساسي للقماش</h2></div>
             <div class="sw-grid" data-cfg="colors"></div>
             <p class="sw-name" data-cfg="colorname"></p>
           </div>
@@ -180,7 +180,7 @@
             <div class="summary__row"><span class="summary__k">القطعة الرئيسية</span><span class="summary__v" data-cfg="sum-sec"></span></div>
             <div class="summary__row"><span class="summary__k">تفاصيل الأجزاء والمقاسات والألوان</span><span class="summary__v" data-cfg="sum-parts"></span></div>
             <div class="summary__row"><span class="summary__k">التنفيذ</span><span class="summary__v" data-cfg="sum-exec"></span></div>
-            <div class="summary__row"><span class="summary__k">القماش واللون</span><span class="summary__v" data-cfg="sum-fabric"></span></div>
+            <div class="summary__row" data-cfg="sum-fabric-row"><span class="summary__k" data-cfg="sum-fabric-k">القماش واللون</span><span class="summary__v" data-cfg="sum-fabric"></span></div>
             <div class="summary__row"><span class="summary__k">الخشب والدهان</span><span class="summary__v" data-cfg="sum-wood"></span></div>
           </div>
           <p class="cfg__alert" data-cfg="alert" aria-live="polite"></p>
