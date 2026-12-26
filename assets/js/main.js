@@ -96,6 +96,135 @@
     });
   }
 
+  /* deposit modal: wallet / InstaPay numbers + a WhatsApp receipt message */
+  var payModal = document.getElementById('paymodal');
+  if (payModal) {
+    var payForm = document.getElementById('payform');
+    var payMethod = document.getElementById('pm-method');
+    var payCard = payModal.querySelector('.paymodal__card');
+    var payOpener = null;
+    var openPay = function (which, opener) {
+      payOpener = opener || null;
+      if (payMethod && which) payMethod.value = which;
+      payModal.classList.add('is-open');
+      payModal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('is-locked');
+      if (payCard) { try { payCard.focus({ preventScroll: true }); } catch (e) { payCard.focus(); } }
+    };
+    var closePay = function () {
+      payModal.classList.remove('is-open');
+      payModal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('is-locked');
+      if (payOpener) {
+        try { payOpener.focus({ preventScroll: true }); } catch (e) { payOpener.focus(); }
+        payOpener = null;
+      }
+    };
+    [].slice.call(document.querySelectorAll('[data-pay]')).forEach(function (btn) {
+      btn.addEventListener('click', function () { openPay(btn.getAttribute('data-pay'), btn); });
+    });
+    [].slice.call(payModal.querySelectorAll('[data-pay-close]')).forEach(function (el) {
+      el.addEventListener('click', closePay);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && payModal.classList.contains('is-open')) closePay();
+    });
+
+    if (payForm) {
+      var EG_MOBILE = /^01[0125][0-9]{8}$/;
+      var payErr = function (id, msg) {
+        var input = document.getElementById(id);
+        var err = document.getElementById(id + '-err');
+        if (!input || !err) return;
+        err.textContent = msg || '';
+        var f = input.closest('.field');
+        if (f) f.classList.toggle('is-invalid', !!msg);
+      };
+      ['pm-name', 'pm-amount', 'pm-phone'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('input', function () { payErr(id, ''); });
+      });
+      payForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = (document.getElementById('pm-name').value || '').trim();
+        var amountRaw = (document.getElementById('pm-amount').value || '').trim();
+        var amount = parseFloat(amountRaw.replace(/[^0-9.]/g, ''));
+        var phone = (document.getElementById('pm-phone').value || '').replace(/[^0-9]/g, '');
+        var ok = true;
+        if (!name) { payErr('pm-name', 'اكتب الاسم الكريم.'); ok = false; }
+        if (!amountRaw) { payErr('pm-amount', 'اكتب المبلغ اللي حوّلته.'); ok = false; }
+        else if (!isFinite(amount) || amount <= 0) { payErr('pm-amount', 'اكتب مبلغ صحيح أكبر من صفر.'); ok = false; }
+        if (!phone) { payErr('pm-phone', 'اكتب رقم الموبايل.'); ok = false; }
+        else if (!EG_MOBILE.test(phone)) { payErr('pm-phone', 'رقم الموبايل مش صحيح. اكتب 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.'); ok = false; }
+        if (!ok) {
+          var first = payForm.querySelector('.field.is-invalid .field__input');
+          if (first) first.focus({ preventScroll: false });
+          return;
+        }
+        var method = payMethod && payMethod.value === 'wallet' ? 'محفظة إلكترونية' : 'إنستاباي';
+        var lines = [
+          'مرحبًا زان إكس كورنر، حوّلت العربون وهبعت صورة الإيصال هنا.',
+          '• الاسم: ' + name,
+          '• المبلغ المحول: ' + amountRaw + ' جنيه',
+          '• رقم الموبايل: ' + phone,
+          '• طريقة الدفع: ' + method,
+          'هبعت صورة الإيصال في نفس المحادثة.'
+        ];
+        window.open('https://wa.me/201141555044?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+      });
+    }
+  }
+
+  /* copy buttons inside the deposit modal */
+  [].slice.call(document.querySelectorAll('[data-copy]')).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var value = btn.getAttribute('data-copy');
+      var card = btn.closest('.paycard');
+      var out = card ? card.querySelector('.paycard__done') : null;
+      var report = function (okay) {
+        if (out) {
+          out.textContent = okay ? 'اتنسخ' : 'مش قادر أنسخ — انسخ الرقم يدوي.';
+          clearTimeout(out._t);
+          out._t = setTimeout(function () { out.textContent = ''; }, 2600);
+        }
+        if (!okay && card) {
+          var num = card.querySelector('.paycard__num');
+          if (num) {
+            var range = document.createRange();
+            range.selectNodeContents(num);
+            var sel = window.getSelection();
+            sel.removeAllRanges(); sel.addRange(range);
+          }
+        }
+      };
+      var legacyCopy = function () {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = value; ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.top = '-1000px';
+          document.body.appendChild(ta); ta.select();
+          var okay = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return okay;
+        } catch (err) { return false; }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).then(function () { report(true); }, function () { report(legacyCopy()); });
+      } else { report(legacyCopy()); }
+    });
+  });
+
+  /* the contact column hides while the footer is on screen */
+  var fixedFloaters = document.querySelector('.floaters:not(.floaters--flow)');
+  var siteFooter = document.querySelector('.site-footer');
+  if (fixedFloaters && siteFooter && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        fixedFloaters.classList.toggle('is-away', entry.isIntersecting);
+      });
+    }, { threshold: 0.15 }).observe(siteFooter);
+  }
+
   var items = document.querySelectorAll('[data-reveal]');
   if (!('IntersectionObserver' in window)) {
     items.forEach(function (el) { el.classList.add('is-in'); });
