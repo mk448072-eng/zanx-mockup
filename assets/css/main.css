@@ -598,3 +598,75 @@ select.field__input {
   .book__form { padding: 1rem; }
   .field__input { padding: 0.72rem 0.75rem; font-size: 0.92rem; }
 }
+
+/* ==========================================================================
+   13. DEPOSIT MODAL + PAYMENT FLOATERS  (wallet / InstaPay)
+   ========================================================================== */
+button.floater { border: 0; padding: 0; font: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.floater--wallet { background: var(--brass); }
+.floater--instapay { background: var(--ink-2); }
+.floater--wallet:focus-visible, .floater--instapay:focus-visible { outline: 1px solid var(--brass-soft); outline-offset: 3px; }
+
+.paymodal {
+  position: fixed; inset: 0; z-index: 130;
+  display: flex; align-items: center; justify-content: center;
+  padding: clamp(0.85rem, 3vw, 2rem);
+  opacity: 0; visibility: hidden; overflow-y: auto; overscroll-behavior: contain;
+  transition: opacity 0.35s var(--ease), visibility 0.35s var(--ease);
+}
+.paymodal.is-open { opacity: 1; visibility: visible; }
+.paymodal__scrim { position: absolute; inset: 0; background: rgba(26, 24, 21, 0.58); }
+.paymodal__card {
+  position: relative; margin: auto; inline-size: min(33rem, 100%);
+  background: var(--cream); color: var(--ink);
+  padding: clamp(1.25rem, 3vw, 2.1rem); border-radius: 3px;
+  box-shadow: 0 34px 80px -34px rgba(0, 0, 0, 0.65);
+  transform: translateY(12px); transition: transform 0.4s var(--ease-out);
+}
+.paymodal.is-open .paymodal__card { transform: none; }
+.paymodal__card:focus { outline: none; }
+.paymodal__close {
+  position: absolute; inset-block-start: 0.7rem; inset-inline-end: 0.7rem;
+  inline-size: 30px; block-size: 30px; display: inline-flex; align-items: center; justify-content: center;
+  border: 0; background: none; color: var(--warm-grey); cursor: pointer; border-radius: 50%;
+  transition: color 0.3s var(--ease);
+}
+.paymodal__close:hover { color: var(--ink); }
+.paymodal__close:focus-visible { outline: 1px solid var(--brass-soft); outline-offset: 3px; }
+.paymodal__title {
+  margin: 0 0 0.45rem; font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem); line-height: 1.25;
+}
+.paymodal__lede { margin: 0 0 1.15rem; font-size: 0.86rem; line-height: 1.75; color: var(--warm-grey); }
+.paymodal__cards { display: grid; gap: 0.6rem; grid-template-columns: minmax(0, 1fr); margin-block-end: 1.25rem; }
+@media (min-width: 560px) { .paymodal__cards { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.paycard {
+  display: grid; gap: 0.3rem; justify-items: start;
+  padding: 0.85rem 0.95rem; border: 1px solid var(--line); border-radius: 2px; background: var(--cream-2);
+}
+.paycard__label { margin: 0; font-size: 0.7rem; letter-spacing: 0.1em; color: var(--brass); }
+.paycard__num {
+  margin: 0; font-size: 1.18rem; font-weight: 500; letter-spacing: 0.06em;
+  direction: ltr; text-align: right; unicode-bidi: isolate; font-variant-numeric: tabular-nums;
+}
+.paycard__copy {
+  margin-block-start: 0.2rem; padding: 0.38rem 0.9rem; border: 1px solid var(--ink); border-radius: 2px;
+  background: none; color: var(--ink); font-family: inherit; font-size: 0.76rem; cursor: pointer;
+  transition: background 0.3s var(--ease), color 0.3s var(--ease);
+}
+.paycard__copy:hover, .paycard__copy:focus-visible { background: var(--ink); color: var(--cream); }
+.paycard__done { font-size: 0.7rem; color: var(--brass); }
+.paycard__done:empty { display: none; }
+.payform { display: grid; gap: 0.8rem; }
+.payform__submit { --btn-bg: #1f7a4d; --btn-bd: #1f7a4d; --btn-fg: #fff; inline-size: 100%; margin-block-start: 0.15rem; }
+.payform__submit:hover, .payform__submit:focus-visible { background: #196341; border-color: #196341; color: #fff; }
+.payform__note { margin: 0; font-size: 0.73rem; line-height: 1.65; color: var(--warm-grey); }
+
+/* every example in the deposit modal starts at the right edge; the number run
+   itself stays isolated so digits read left-to-right */
+.payform .field__input { text-align: right; }
+.payform .field__input::placeholder { text-align: right; opacity: 1; }
+
+/* the contact column steps aside over the footer so it never sits on footer content */
+.floaters { transition: opacity 0.3s var(--ease), visibility 0.3s var(--ease); }
+.floaters.is-away { opacity: 0; visibility: hidden; }

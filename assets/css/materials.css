@@ -1,0 +1,17 @@
+/* ZAN X CORNER — materials section (index.html only) */
+.materials { background: var(--cream-2); }
+.eyebrow--ar { letter-spacing: 0.01em; text-transform: none; }
+.mat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.9rem); margin-block-start: clamp(1.5rem, 3vw, 2.5rem); }
+.mat { border-block-start: 1px solid var(--line); padding-block-start: 1rem; }
+.mat__num { font-family: var(--font-latin); font-size: 1rem; letter-spacing: 0.2em; color: var(--brass); }
+.mat h3 { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.1rem, 1.45vw, 1.35rem); line-height: 1.35; margin-block: 0.7rem 0.5rem; }
+.mat p { margin: 0; color: var(--ink-3); font-size: 0.95rem; line-height: 1.8; }
+
+@media (max-width: 1000px) { .mat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .mat-grid { grid-template-columns: 1fr; gap: 1.1rem; } }
+
+/* hero action stack (index.html) */
+.hero__stack { display: grid; gap: 0.6rem; align-content: start; }
+.hero__actions .btn--wa { background: #1f7a4d; color: #fff; border-color: #1f7a4d; }
+.hero__actions .btn--wa:hover { background: #17603c; border-color: #17603c; color: #fff; }
+@media (max-width: 720px) { .hero__stack { inline-size: 100%; } }

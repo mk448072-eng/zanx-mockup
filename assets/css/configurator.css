@@ -1,0 +1,107 @@
+/* ==========================================================================
+   ZAN X CORNER — configurator (design.html only)
+   Uses the design-system tokens from main.css. No new colours.
+   ========================================================================== */
+
+.cfg { background: var(--cream); }
+.cfg__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start; }
+.cfg__main { min-inline-size: 0; }
+
+@media (min-width: 1040px) {
+  .cfg__grid { grid-template-columns: minmax(0, 1fr) 400px; gap: clamp(1.75rem, 3.5vw, 3.5rem); }
+  .cfg__aside { position: sticky; inset-block-start: calc(var(--header-h) + 1.25rem); }
+}
+
+.cfg__step { border-block-start: 1px solid var(--line); padding-block-start: clamp(0.9rem, 2vw, 1.3rem); }
+.cfg__step + .cfg__step { margin-block-start: clamp(1.1rem, 2.4vw, 1.75rem); }
+.cfg__label { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; margin-block-end: 0.9rem; }
+.cfg__num { font-family: var(--font-latin); font-size: 0.95rem; letter-spacing: 0.18em; color: var(--brass); }
+.cfg__label h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.1rem, 1.5vw, 1.4rem); line-height: 1.3; margin: 0; }
+.cfg__hint { font-size: 0.76rem; color: var(--warm-grey); margin-inline-start: auto; }
+
+/* chips: section + execution type */
+.cfg__sections { display: grid; grid-template-columns: repeat(auto-fill, minmax(102px, 1fr)); gap: 0.5rem; }
+.cfg-chip {
+  min-block-size: 44px; padding: 0.6rem 0.5rem;
+  border: 1px solid var(--line); border-radius: 2px;
+  background: var(--cream); color: var(--ink);
+  font-family: var(--font-body); font-size: 0.9rem; line-height: 1.35;
+  cursor: pointer; transition: background 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+.cfg-chip:hover { border-color: var(--ink); }
+.cfg-chip[aria-pressed="true"] { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.cfg-chip--wide { text-align: start; padding: 0.75rem 0.9rem; }
+
+/* part cards */
+.cfg__parts { display: grid; gap: 0.7rem; }
+.part {
+  display: grid; gap: 0.7rem;
+  padding: 0.85rem; border: 1px solid var(--line-soft); border-radius: 2px;
+  background: var(--cream-2);
+}
+.part__name { font-family: var(--font-display); font-size: 1.08rem; line-height: 1.3; }
+.part__fields { display: grid; gap: 0.55rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 520px) {
+  .part__fields { grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
+}
+.part__note { margin: 0; font-size: 0.72rem; color: var(--warm-grey); }
+
+.fld { display: grid; gap: 0.3rem; min-inline-size: 0; }
+.fld > span { font-size: 0.72rem; color: var(--ink-3); }
+.fld select, .fld input {
+  inline-size: 100%; min-inline-size: 0;
+  padding: 0.6rem 0.55rem;
+  border: 1px solid var(--line); border-radius: 2px;
+  background: var(--cream); color: var(--ink);
+  font-family: inherit; font-size: 0.9rem; line-height: 1.3;
+}
+.fld select:focus, .fld input:focus { outline: none; border-color: var(--brass); }
+.fld select { cursor: pointer; }
+
+/* circular swatches */
+.sw-grid { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+.sw {
+  position: relative; inline-size: 44px; block-size: 44px; padding: 0;
+  border-radius: 50%; border: 1px solid rgba(26, 24, 21, 0.22);
+  cursor: pointer;
+  transition: box-shadow 0.25s var(--ease), transform 0.25s var(--ease);
+}
+.sw:hover { transform: translateY(-1px); }
+.sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--cream), 0 0 0 4px var(--brass); }
+.sw-name { margin: 0.65rem 0 0; font-size: 0.8rem; color: var(--ink-3); }
+
+/* live summary */
+.summary {
+  display: grid; gap: 0.85rem;
+  padding: clamp(1.1rem, 2.4vw, 1.6rem);
+  background: var(--ink); color: var(--cream); border-radius: 2px;
+}
+.summary__title { display: flex; align-items: baseline; gap: 0.55rem; }
+.summary__title h3 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 1.3rem; color: var(--cream); }
+.summary__row { display: grid; gap: 0.25rem; border-block-start: 1px solid var(--line-inverse); padding-block-start: 0.65rem; }
+.summary__k { font-size: 0.68rem; letter-spacing: 0.1em; color: var(--brass-soft); }
+.summary__v { font-size: 0.88rem; line-height: 1.75; color: rgba(250, 247, 242, 0.92); }
+.summary__v ul { margin: 0; padding-inline-start: 1.1rem; }
+.summary__v li { line-height: 1.85; }
+.summary__empty { color: rgba(250, 247, 242, 0.6); }
+
+.cfg__alert { min-block-size: 1.2em; margin: 0.7rem 0 0; font-size: 0.8rem; color: var(--brass); }
+.cfg__send {
+  inline-size: 100%; min-block-size: 52px; margin-block-start: 0.35rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem;
+  border: 0; background: #1f7a4d; color: #fff; cursor: pointer;
+  font-family: inherit; font-size: 0.95rem;
+  transition: background 0.3s var(--ease);
+}
+.cfg__send:hover { background: #17603c; }
+.cfg__send svg { flex: none; }
+.cfg__send-note { margin: 0.6rem 0 0; font-size: 0.76rem; line-height: 1.7; color: var(--warm-grey); text-align: center; }
+
+@media (max-width: 400px) {
+  .cfg__sections { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sw { inline-size: 40px; block-size: 40px; }
+  .sw-grid { gap: 0.5rem; }
+}
+
+/* sizes read exactly as typed (LTR) inside the RTL form */
+.fld input[dir="ltr"]{text-align:right;font-variant-numeric:tabular-nums;}
