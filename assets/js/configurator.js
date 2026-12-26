@@ -1,4 +1,4 @@
-/* ZAN X CORNER — «صمّم قطعتك» configurator.
+/* ZAN X CONTER — «صمّم قطعتك» configurator.
    Flow mirrors Dar Al-Zan's tool: section → parts (qty/size/colour) →
    execution type → fabric → fabric colour → wood finish → live summary →
    one WhatsApp message. Client-side only, no storage, no prices. */
@@ -144,7 +144,7 @@
   function buildMessage() {
     var sec = SECTIONS[state.sec];
     var lines = [];
-    lines.push('مرحبًا زان إكس كورنر، عايز أعرف تفاصيل قطعة بالمواصفات دي:');
+    lines.push('مرحبًا زان إكس كونتر، عايز أعرف تفاصيل قطعة بالمواصفات دي:');
     lines.push('• القسم: ' + sec.name);
     lines.push('• التفاصيل والأعداد والمقاسات:');
     chosen().forEach(function (p) {

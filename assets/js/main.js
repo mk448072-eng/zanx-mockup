@@ -85,7 +85,7 @@
         return;
       }
       var lines = [
-        'طلب حجز — زان إكس كورنر',
+        'طلب حجز — زان إكس كونتر',
         'الاسم: ' + name,
         'المنطقة: ' + (area || '—'),
         'الموبايل: ' + phone,
@@ -163,7 +163,7 @@
         }
         var method = payMethod && payMethod.value === 'wallet' ? 'محفظة إلكترونية' : 'إنستاباي';
         var lines = [
-          'مرحبًا زان إكس كورنر، حوّلت العربون وهبعت صورة الإيصال هنا.',
+          'مرحبًا زان إكس كونتر، حوّلت العربون وهبعت صورة الإيصال هنا.',
           '• الاسم: ' + name,
           '• المبلغ المحول: ' + amountRaw + ' جنيه',
           '• رقم الموبايل: ' + phone,
@@ -239,4 +239,121 @@
     });
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
   items.forEach(function (el) { io.observe(el); });
+})();
+
+/* ==========================================================================
+   PWA — service worker registration + install button
+   ========================================================================== */
+(function () {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+
+  var btn = document.querySelector('[data-pwa-install]');
+  if (!btn) { return; }
+
+  var deferred = null;
+  var sheet = null;
+  var DISMISS_KEY = 'zanx-install-dismissed';
+
+  function isInstalled() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true;
+  }
+  function isDismissed() {
+    try { return sessionStorage.getItem(DISMISS_KEY) === '1'; } catch (e) { return false; }
+  }
+  function setDismissed() {
+    try { sessionStorage.setItem(DISMISS_KEY, '1'); } catch (e) {}
+  }
+  function sync() {
+    btn.hidden = isInstalled() || isDismissed();
+  }
+
+  function buildSheet() {
+    if (sheet) { return sheet; }
+    sheet = document.createElement('div');
+    sheet.className = 'installsheet';
+    sheet.id = 'installsheet';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    sheet.setAttribute('aria-labelledby', 'installsheet-title');
+    sheet.setAttribute('aria-hidden', 'true');
+    sheet.innerHTML =
+      '<div class="installsheet__scrim" data-install-close></div>' +
+      '<div class="installsheet__card" role="document" tabindex="-1">' +
+        '<button class="installsheet__close" type="button" data-install-close aria-label="إغلاق">' +
+          '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>' +
+        '</button>' +
+        '<h2 class="installsheet__title" id="installsheet-title">ثبّت الموقع كتطبيق</h2>' +
+        '<p class="installsheet__lede">خلي زان إكس كونتر أيقونة على شاشة موبايلك، وتفتحها على طول من غير ما تدوّر على اللينك.</p>' +
+        '<ol class="installsheet__steps">' +
+          '<li>افتح الموقع من متصفح Chrome على الأندرويد.</li>' +
+          '<li>دوس على النقط التلاتة فوق على اليمين.</li>' +
+          '<li>اختار «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</li>' +
+          '<li>أكّد، وهتلاقي أيقونة الموقع على شاشتك.</li>' +
+        '</ol>' +
+        '<p class="installsheet__note">لو الخيار مش ظاهر، اتأكد إنك فاتح الموقع من Chrome نفسه مش من متصفح جوه تطبيق تاني.</p>' +
+      '</div>';
+    document.body.appendChild(sheet);
+
+    var card = sheet.querySelector('.installsheet__card');
+    sheet.addEventListener('click', function (event) {
+      if (event.target.closest('[data-install-close]')) { closeSheet(); }
+    });
+    sheet.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') { closeSheet(); }
+    });
+    sheet._card = card;
+    return sheet;
+  }
+
+  function openSheet() {
+    buildSheet();
+    sheet.classList.add('is-open');
+    sheet.setAttribute('aria-hidden', 'false');
+    sheet._card.focus();
+    document.addEventListener('keydown', onKey);
+  }
+  function closeSheet() {
+    if (!sheet) { return; }
+    sheet.classList.remove('is-open');
+    sheet.setAttribute('aria-hidden', 'true');
+    document.removeEventListener('keydown', onKey);
+    btn.focus();
+  }
+  function onKey(event) {
+    if (event.key === 'Escape') { closeSheet(); }
+  }
+
+  window.addEventListener('beforeinstallprompt', function (event) {
+    event.preventDefault();
+    deferred = event;
+    sync();
+  });
+  window.addEventListener('appinstalled', function () {
+    deferred = null;
+    try { sessionStorage.removeItem(DISMISS_KEY); } catch (e) {}
+    sync();
+  });
+
+  btn.addEventListener('click', function () {
+    if (deferred && deferred.prompt) {
+      var prompt = deferred;
+      deferred = null;
+      prompt.prompt();
+      if (prompt.userChoice && prompt.userChoice.then) {
+        prompt.userChoice.then(function (choice) {
+          if (!choice || choice.outcome !== 'accepted') { setDismissed(); }
+          sync();
+        }).catch(function () {});
+      }
+      return;
+    }
+    openSheet();
+  });
+
+  sync();
 })();
