@@ -1,7 +1,11 @@
 /* ZAN X CONTER — «صمّم قطعتك» configurator.
    Flow mirrors Dar Al-Zan's tool: section → parts (qty/size/colour) →
    execution type → fabric → fabric colour → wood finish → live summary →
-   one WhatsApp message. Client-side only, no storage, no prices. */
+   one WhatsApp message. Client-side only, no storage, no prices.
+
+   Fabric steps depend on the section: bedrooms, kids, living and corner pieces
+   ask for fabric type + fabric colour; the dining section asks for the chair
+   fabric colour only; kitchens, wall cladding and doors ask for no fabric. */
 (function () {
   var root = document.getElementById('cfg');
   if (!root) return;
@@ -37,6 +41,15 @@
 
   var EXEC = ['تعديل على موديل من المعرض', 'معايا صورة موديل عايز أنفذه'];
 
+  /* which fabric steps a section needs:
+     full  → fabric type + fabric colour
+     chair → chair fabric colour only (dining)
+     none  → no fabric steps at all */
+  var FABRIC_MODE = {
+    nom: 'full', sofra: 'chair', atfal: 'full', matabekh: 'none',
+    anterie: 'full', rkna: 'full', tajalid: 'none', abwab: 'none'
+  };
+
   /* give every part a stable id */
   SECTIONS.forEach(function (s) {
     s.parts = s.parts.map(function (p, i) { return { id: s.id + '-' + i, name: p[0], size: p[1] }; });
@@ -46,9 +59,17 @@
 
   var el = {};
   ['sections', 'parts', 'exec', 'fabric', 'colors', 'colorname', 'woods', 'woodname',
-   'sum-sec', 'sum-parts', 'sum-exec', 'sum-fabric', 'sum-wood', 'send', 'alert'].forEach(function (k) {
+   'sum-sec', 'sum-parts', 'sum-exec', 'sum-fabric', 'sum-wood', 'send', 'alert',
+   'color-h', 'sum-fabric-row', 'sum-fabric-k'].forEach(function (k) {
     el[k] = root.querySelector('[data-cfg="' + k + '"]');
   });
+
+  var stepFabric = root.querySelector('[data-step="fabric"]');
+  var stepColor = root.querySelector('[data-step="color"]');
+  var steps = Array.prototype.slice.call(root.querySelectorAll('.cfg__step'));
+  var sumNum = root.querySelector('.summary__title .cfg__num');
+
+  function fabricMode() { return FABRIC_MODE[SECTIONS[state.sec].id] || 'full'; }
 
   var AR = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
   function ar(v) { return String(v).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
@@ -96,6 +117,23 @@
     }).join('');
   }
 
+  /* ---------- per-section fabric steps + step numbering ---------- */
+  function pad(v) { return (v < 10 ? '0' : '') + v; }
+
+  function applyFabricSteps() {
+    var m = fabricMode();
+    stepFabric.hidden = (m !== 'full');
+    stepColor.hidden = (m === 'none');
+    el['color-h'].textContent = (m === 'chair') ? 'لون قماش كرسي السفرة' : 'اللون الأساسي للقماش';
+    var n = 0;
+    steps.forEach(function (s) {
+      if (s.hidden) return;
+      var num = s.querySelector('.cfg__num');
+      if (num) num.textContent = pad(++n);
+    });
+    if (sumNum) sumNum.textContent = pad(n + 1);
+  }
+
   /* ---------- parts ---------- */
   function renderParts() {
     var sec = SECTIONS[state.sec];
@@ -135,9 +173,22 @@
     }
 
     el['sum-exec'].textContent = EXEC[state.exec];
-    el['sum-fabric'].textContent = FABRICS[state.fabric] + ' — ' + COLORS[state.color][0];
+
+    var m = fabricMode();
+    if (m === 'none') {
+      el['sum-fabric-row'].hidden = true;
+      el['sum-fabric-row'].style.display = 'none'; /* .summary__row sets display, which beats the hidden attribute */
+    } else {
+      el['sum-fabric-row'].hidden = false;
+      el['sum-fabric-row'].style.display = '';
+      el['sum-fabric-k'].textContent = (m === 'chair') ? 'لون قماش كرسي السفرة' : 'القماش واللون';
+      el['sum-fabric'].textContent = (m === 'chair')
+        ? COLORS[state.color][0]
+        : FABRICS[state.fabric] + ' — ' + COLORS[state.color][0];
+    }
+
     el['sum-wood'].textContent = WOODS[state.wood][0];
-    el.colorname.textContent = 'اللون المختار: ' + COLORS[state.color][0];
+    el.colorname.textContent = (m === 'chair' ? 'لون قماش الكرسي المختار: ' : 'اللون المختار: ') + COLORS[state.color][0];
     el.woodname.textContent = 'التشطيب المختار: ' + WOODS[state.wood][0];
   }
 
@@ -152,7 +203,9 @@
       lines.push('  - ' + st.qty + '× ' + p.name + ' (' + LRI + clean(st.size) + PDI + ' سم)' + (st.color ? ' [' + st.color + ']' : ''));
     });
     lines.push('• التنفيذ: ' + EXEC[state.exec]);
-    lines.push('• القماش الأساسي: ' + FABRICS[state.fabric] + ' (' + COLORS[state.color][0] + ')');
+    var m = fabricMode();
+    if (m === 'chair') lines.push('• لون قماش كرسي السفرة: ' + COLORS[state.color][0]);
+    else if (m === 'full') lines.push('• القماش الأساسي: ' + FABRICS[state.fabric] + ' (' + COLORS[state.color][0] + ')');
     lines.push('• الخشب/الدهان: ' + WOODS[state.wood][0]);
     return WA + '?text=' + encodeURIComponent(lines.join('\n'));
   }
@@ -180,6 +233,7 @@
     var b = e.target.closest('[data-sec]');
     if (!b) return;
     initParts(+b.getAttribute('data-sec'));
+    applyFabricSteps();
     renderAll();
   });
 
@@ -246,8 +300,9 @@
   buildExec();
   buildFabric();
   buildSwatches();
+  applyFabricSteps();
   renderAll();
 
   /* exposed for testing only */
-  root.__cfg = { state: state, buildMessage: buildMessage, SECTIONS: SECTIONS };
+  root.__cfg = { state: state, buildMessage: buildMessage, SECTIONS: SECTIONS, fabricMode: fabricMode };
 })();
