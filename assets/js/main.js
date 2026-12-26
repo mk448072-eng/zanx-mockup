@@ -222,7 +222,7 @@
       entries.forEach(function (entry) {
         fixedFloaters.classList.toggle('is-away', entry.isIntersecting);
       });
-    }, { threshold: 0.15 }).observe(siteFooter);
+    }, { threshold: 0 }).observe(siteFooter);
   }
 
   var items = document.querySelectorAll('[data-reveal]');
