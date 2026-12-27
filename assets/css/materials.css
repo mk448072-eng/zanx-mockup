@@ -1,4 +1,4 @@
-/* ZAN X CONTER — materials section (index.html only) */
+/* ZAN X CORNER — materials section (index.html only) */
 .materials { background: var(--cream-2); }
 .eyebrow--ar { letter-spacing: 0.01em; text-transform: none; }
 .mat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.9rem); margin-block-start: clamp(1.5rem, 3vw, 2.5rem); }
