@@ -435,6 +435,7 @@ p { margin: 0; }
   .journey__list { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: clamp(1.6rem, 3vw, 2.2rem); }
   .journey__step::after { display: none; }
   .workshop__grid { grid-template-columns: 1fr; }
+  .workshop__figure { aspect-ratio: 3 / 2; }
   .workshop__copy { padding-inline-start: 0; }
   .cta__inner { grid-template-columns: 1fr; }
   .cta__steps { border-inline-start: 0; padding-inline-start: 0; border-block-start: 1px solid var(--line-inverse); padding-block-start: 1.75rem; }
@@ -474,7 +475,6 @@ p { margin: 0; }
 /* ==========================================================================
    12. FULL MENU  (added with the site pages)
    ========================================================================== */
-.burger { display: inline-flex; }
 .menu {
   position: fixed; inset: 0; z-index: 120;
   display: flex; flex-direction: column;
@@ -797,6 +797,9 @@ button.floater { border: 0; padding: 0; font: inherit; cursor: pointer; -webkit-
   color: var(--brass); font-variant-numeric: tabular-nums;
 }
 .installsheet__note { margin: 0; font-size: 0.76rem; line-height: 1.7; color: var(--warm-grey); }
+
+/* اسم البراند داخل عنوان التشريح: مايتكسرش في نصه */
+.spec-title .brand-nb { white-space: nowrap; unicode-bidi: isolate; }
 
 /* عنوان قسم التشريح: سطر واحد على الموبايل */
 @media (max-width: 900px) {
