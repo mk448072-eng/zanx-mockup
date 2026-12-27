@@ -1,6 +1,6 @@
 {
-  "name": "زان إكس كونتر — أثاث يُفصَّل على مقاس بيتك",
-  "short_name": "زان إكس كونتر",
+  "name": "ZAN X CORNER — أثاث يُفصَّل على مقاس بيتك",
+  "short_name": "ZAN X CORNER",
   "description": "مصنع ومعرض أثاث في فيصل بالجيزة. قطع نوم وسفرة وأطفال وأنتريه وركنة تُفصَّل على مقاس بيتك.",
   "lang": "ar",
   "dir": "rtl",
@@ -10,7 +10,17 @@
   "background_color": "#faf7f2",
   "theme_color": "#1a1815",
   "icons": [
-    { "src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "assets/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }
