@@ -398,3 +398,33 @@
     paint(event.newValue === 'dark' ? 'dark' : 'light');
   });
 })();
+
+/* Workshop rail: arrows step two cards; touch devices swipe natively. */
+(function () {
+  var rail = document.getElementById('workshop-rail');
+  if (!rail) { return; }
+  var prev = document.querySelector('[data-workshop-prev]');
+  var next = document.querySelector('[data-workshop-next]');
+  var rtl = getComputedStyle(rail).direction === 'rtl';
+
+  function step() {
+    var card = rail.querySelector('.workshop-card');
+    if (!card) { return 300; }
+    var gap = parseFloat(getComputedStyle(rail).columnGap || '0') || 0;
+    return card.getBoundingClientRect().width + gap;
+  }
+  function sync() {
+    var max = rail.scrollWidth - rail.clientWidth;
+    var pos = Math.abs(rail.scrollLeft);
+    if (prev) { prev.disabled = pos <= 2; }
+    if (next) { next.disabled = pos >= max - 2; }
+  }
+  function go(dir) {
+    rail.scrollBy({ left: step() * 2 * dir * (rtl ? -1 : 1), behavior: 'smooth' });
+  }
+  if (prev) { prev.addEventListener('click', function () { go(-1); }); }
+  if (next) { next.addEventListener('click', function () { go(1); }); }
+  rail.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync);
+  sync();
+})();
