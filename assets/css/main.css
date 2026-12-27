@@ -805,3 +805,116 @@ button.floater { border: 0; padding: 0; font: inherit; cursor: pointer; -webkit-
 @media (max-width: 900px) {
   .spec-title { white-space: nowrap; font-size: clamp(0.74rem, 4.25vw, 1.5rem); letter-spacing: 0; }
 }
+
+/* ==========================================================================
+   17. DARK THEME  —  header toggle + [data-theme="dark"] on <html>
+   The light theme is untouched: every rule below is scoped to the dark theme.
+   ========================================================================== */
+
+/* the toggle button — a 40px circle, the same height as the header's other
+   controls, so it never changes the header's height or pushes it around */
+.theme-toggle {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  inline-size: 40px; block-size: 40px; padding: 0; border-radius: 50%;
+  border: 1px solid var(--line); background: transparent; color: var(--ink-3);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: color 0.35s var(--ease), border-color 0.35s var(--ease), background 0.35s var(--ease);
+}
+.theme-toggle:hover { color: var(--brass); border-color: var(--brass); }
+.theme-toggle:focus-visible { outline: 1px solid var(--brass); outline-offset: 3px; }
+.theme-toggle svg { display: block; }
+.theme-toggle svg.theme-toggle__sun { display: none; }
+html[data-theme="dark"] .theme-toggle svg.theme-toggle__moon { display: none; }
+html[data-theme="dark"] .theme-toggle svg.theme-toggle__sun { display: block; }
+
+/* 17.1 tokens — page ground #1a1815 (the logo's circle), cream text, logo gold */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f4ede1;
+  --ink-2: #e9e0d1;
+  --ink-3: #cdc3b4;
+  --cream: #1a1815;
+  --cream-2: #201d19;
+  --sand: #262220;
+  --beige: #3a332b;
+  --warm-grey: #a2968a;
+  --brass: #c3a878;
+  --brass-soft: #ddc9a2;
+  --line: rgba(244, 237, 225, 0.18);
+  --line-soft: rgba(244, 237, 225, 0.10);
+}
+
+/* 17.2 header */
+[data-theme="dark"] .site-header { background: rgba(26, 24, 21, 0.86); }
+[data-theme="dark"] .site-header.is-scrolled { background: rgba(26, 24, 21, 0.95); }
+[data-theme="dark"] .brand__mark { box-shadow: 0 0 0 1px rgba(244, 237, 225, 0.18); }
+
+/* 17.3 sections that are inverted in the light theme keep a deeper, warmer
+   ground in the dark theme so they still read as a step away from the page */
+[data-theme="dark"] .cta,
+[data-theme="dark"] .page-cta {
+  background: #100e0c; color: #f4ede1;
+  border-block: 1px solid rgba(244, 237, 225, 0.09);
+}
+[data-theme="dark"] .cta h2,
+[data-theme="dark"] .page-cta h2 { color: #f4ede1; }
+[data-theme="dark"] .site-footer { background: #14110f; }
+[data-theme="dark"] .footer__brand .brand__name { color: #f4ede1; }
+[data-theme="dark"] .menu { background: #14110f; color: #f4ede1; }
+[data-theme="dark"] .menu__cat { color: #f4ede1; }
+[data-theme="dark"] .summary { background: #14110f; color: #f4ede1; }
+[data-theme="dark"] .summary__title h3 { color: #f4ede1; }
+
+/* 17.4 buttons — gold is the action colour on the dark ground */
+[data-theme="dark"] .btn:hover,
+[data-theme="dark"] .btn:focus-visible { background: var(--brass); color: #1a1815; border-color: var(--brass); }
+[data-theme="dark"] .btn--solid { --btn-bg: var(--brass); --btn-fg: #1a1815; --btn-bd: var(--brass); }
+[data-theme="dark"] .btn--solid:hover,
+[data-theme="dark"] .btn--solid:focus-visible { background: #d3b98d; border-color: #d3b98d; color: #1a1815; }
+[data-theme="dark"] .btn--light { --btn-fg: #f4ede1; --btn-bd: rgba(250, 247, 242, 0.30); }
+[data-theme="dark"] .btn--light:hover,
+[data-theme="dark"] .btn--light:focus-visible { background: var(--brass); border-color: var(--brass); color: #1a1815; }
+[data-theme="dark"] .link-arrow:hover { border-color: var(--brass); }
+[data-theme="dark"] .social-btn:hover { background: var(--brass); border-color: var(--brass); color: #1a1815; }
+
+/* 17.5 floating contact column */
+[data-theme="dark"] .floater--tel {
+  background: #2b2622; color: #f4ede1;
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(244, 237, 225, 0.16);
+}
+
+/* 17.6 forms — fields stay a step lighter than the panel around them */
+[data-theme="dark"] .visit__panel { border-color: var(--line-soft); }
+[data-theme="dark"] .field__input,
+[data-theme="dark"] .fld select,
+[data-theme="dark"] .fld input { background-color: #241f1b; border-color: var(--line); color: var(--ink); }
+[data-theme="dark"] .field__input::placeholder { color: #9c9184; }
+
+/* 17.7 modals and sheets */
+[data-theme="dark"] .paymodal__card,
+[data-theme="dark"] .installsheet__card { background: #201d19; }
+[data-theme="dark"] .paycard { background: #262220; }
+[data-theme="dark"] .paycard__logo { background: #f7f4ee; border-radius: 2px; padding: 2px 5px; }
+[data-theme="dark"] .paycard__copy:hover,
+[data-theme="dark"] .paycard__copy:focus-visible { background: var(--brass); border-color: var(--brass); color: #1a1815; }
+[data-theme="dark"] .paymodal__scrim,
+[data-theme="dark"] .installsheet__scrim { background: rgba(0, 0, 0, 0.66); }
+
+/* 17.8 configurator */
+[data-theme="dark"] .cfg-chip { background: #201d19; }
+[data-theme="dark"] .cfg-chip:hover { border-color: var(--brass); }
+[data-theme="dark"] .cfg-chip[aria-pressed="true"] { background: var(--brass); border-color: var(--brass); color: #1a1815; }
+[data-theme="dark"] .sw { border-color: rgba(244, 237, 225, 0.28); }
+
+/* 17.9 very narrow phones (under 360px): the header now carries three controls
+   instead of two, so the wordmark gives back a few pixels and the burger is
+   never pushed off the edge. At 360px and up nothing changes. */
+@media (max-width: 359px) {
+  .brand__name { font-size: 0.82rem; letter-spacing: 0.18em; }
+}
+
+/* fold-cover widths (under 320px) cannot hold the wordmark and three header
+   controls side by side; the round logo mark carries the brand there. */
+@media (max-width: 319px) {
+  .brand__text { display: none; }
+}
