@@ -1,4 +1,4 @@
-/* ZAN X CONTER — «صمّم قطعتك» configurator.
+/* ZAN X CORNER — «صمّم قطعتك» configurator.
    Flow mirrors Dar Al-Zan's tool: section → parts (qty/size/colour) →
    execution type → fabric → fabric colour → wood finish → live summary →
    one WhatsApp message. Client-side only, no storage, no prices.
