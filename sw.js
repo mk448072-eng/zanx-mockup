@@ -2,14 +2,15 @@
    ZAN X CONTER — service worker
    Shell precache + offline fallback. Bump VERSION when the shell changes.
    ========================================================================== */
-var VERSION = 'zanx-conter-v2';
+var VERSION = 'zanx-conter-v4';
 var SHELL = VERSION + '-shell';
 var RUNTIME = VERSION + '-runtime';
 
 var PRECACHE = [
   './',
   'index.html', 'works.html', 'nom.html', 'sofra.html', 'atfal.html',
-  'anterie.html', 'rkna.html', 'design.html', 'visit.html', '404.html', 'offline.html',
+  'anterie.html', 'rkna.html', 'kitchens.html', 'cladding.html', 'doors.html',
+  'design.html', 'visit.html', '404.html', 'offline.html',
   'manifest.json',
   'assets/fonts/fonts.css',
   'assets/css/main.css', 'assets/css/materials.css', 'assets/css/configurator.css',
