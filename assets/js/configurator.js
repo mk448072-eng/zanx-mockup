@@ -205,7 +205,7 @@
     var m = fabricMode();
     if (m === 'chair') lines.push('• لون قماش كرسي السفرة: ' + COLORS[state.color][0]);
     else if (m === 'full') lines.push('• القماش الأساسي: ' + FABRICS[state.fabric] + ' (' + COLORS[state.color][0] + ')');
-    lines.push('• الخشب/الدهان: ' + WOODS[state.wood][0]);
+    lines.push('• الخشب / الدهان: ' + WOODS[state.wood][0]);
     return WA + '?text=' + encodeURIComponent(lines.join('\n'));
   }
 
