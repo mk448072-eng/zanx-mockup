@@ -357,3 +357,44 @@
 
   sync();
 })();
+
+
+/* ==========================================================================
+   THEME — light / dark toggle in the header
+   The visitor's choice is kept in localStorage, so it holds while they move
+   between pages and when they come back later. A small script in <head>
+   applies the stored choice before the first paint (no flash of light).
+   ========================================================================== */
+(function () {
+  var KEY = 'zanx-theme';
+  var root = document.documentElement;
+  var btn = document.querySelector('[data-theme-toggle]');
+  if (!btn) { return; }
+
+  function current() {
+    return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+
+  function paint(theme) {
+    var dark = theme === 'dark';
+    if (dark) { root.setAttribute('data-theme', 'dark'); }
+    else { root.removeAttribute('data-theme'); }
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    btn.setAttribute('aria-label', dark ? 'الوضع النهاري' : 'الوضع الليلي');
+    btn.setAttribute('title', dark ? 'الوضع النهاري' : 'الوضع الليلي');
+  }
+
+  paint(current());
+
+  btn.addEventListener('click', function () {
+    var next = current() === 'dark' ? 'light' : 'dark';
+    paint(next);
+    try { localStorage.setItem(KEY, next); } catch (e) {}
+  });
+
+  /* two open tabs of the site stay in step */
+  window.addEventListener('storage', function (event) {
+    if (!event.key || event.key !== KEY) { return; }
+    paint(event.newValue === 'dark' ? 'dark' : 'light');
+  });
+})();
