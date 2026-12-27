@@ -1,8 +1,8 @@
 /* ==========================================================================
-   ZAN X CONTER — service worker
+   ZAN X CORNER — service worker
    Shell precache + offline fallback. Bump VERSION when the shell changes.
    ========================================================================== */
-var VERSION = 'zanx-conter-v5';
+var VERSION = 'zanx-corner-v7';
 var SHELL = VERSION + '-shell';
 var RUNTIME = VERSION + '-runtime';
 
@@ -10,12 +10,13 @@ var PRECACHE = [
   './',
   'index.html', 'works.html', 'nom.html', 'sofra.html', 'atfal.html',
   'anterie.html', 'rkna.html', 'kitchens.html', 'cladding.html', 'doors.html',
+  'piece-dressing.html', 'piece-wardrobe.html', 'piece-single-bed.html', 'piece-chest.html',
   'design.html', 'visit.html', '404.html', 'offline.html',
   'manifest.json',
   'assets/fonts/fonts.css',
   'assets/css/main.css', 'assets/css/materials.css', 'assets/css/configurator.css',
   'assets/js/main.js', 'assets/js/configurator.js',
-  'assets/img/favicon.svg', 'assets/img/icon-192.png', 'assets/img/icon-512.png',
+  'assets/img/favicon.svg', 'assets/img/brand-logo.png', 'assets/img/icon-192.png', 'assets/img/icon-512.png',
   'assets/img/apple-touch-icon.png', 'assets/img/instapay-logo.png'
 ];
 
