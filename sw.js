@@ -2,7 +2,7 @@
    ZAN X CONTER — service worker
    Shell precache + offline fallback. Bump VERSION when the shell changes.
    ========================================================================== */
-var VERSION = 'zanx-conter-v4';
+var VERSION = 'zanx-conter-v5';
 var SHELL = VERSION + '-shell';
 var RUNTIME = VERSION + '-runtime';
 
