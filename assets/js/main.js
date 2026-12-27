@@ -183,7 +183,7 @@
       var out = card ? card.querySelector('.paycard__done') : null;
       var report = function (okay) {
         if (out) {
-          out.textContent = okay ? 'اتنسخ' : 'مش قادر أنسخ — انسخ الرقم يدوي.';
+          out.textContent = okay ? 'اتنسخ' : 'النسخ مش شغال — انسخ الرقم يدوي.';
           clearTimeout(out._t);
           out._t = setTimeout(function () { out.textContent = ''; }, 2600);
         }
