@@ -797,3 +797,8 @@ button.floater { border: 0; padding: 0; font: inherit; cursor: pointer; -webkit-
   color: var(--brass); font-variant-numeric: tabular-nums;
 }
 .installsheet__note { margin: 0; font-size: 0.76rem; line-height: 1.7; color: var(--warm-grey); }
+
+/* عنوان قسم التشريح: سطر واحد على الموبايل */
+@media (max-width: 900px) {
+  .spec-title { white-space: nowrap; font-size: clamp(0.74rem, 4.25vw, 1.5rem); letter-spacing: 0; }
+}
