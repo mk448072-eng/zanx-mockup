@@ -918,3 +918,11 @@ html[data-theme="dark"] {
 @media (max-width: 319px) {
   .brand__text { display: none; }
 }
+
+/* ============================ FACTORY TOUR ============================ */
+.tour { background: var(--cream-2); }
+.tour__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.75rem, 1.6vw, 1.4rem); }
+.tour__item { margin: 0; position: relative; aspect-ratio: 4 / 5; background: var(--sand); overflow: hidden; }
+.tour__video { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; background: var(--sand); }
+@media (max-width: 900px) { .tour__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .tour__grid { grid-template-columns: minmax(0, 1fr); } }
