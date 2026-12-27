@@ -195,7 +195,7 @@
   function buildMessage() {
     var sec = SECTIONS[state.sec];
     var lines = [];
-    lines.push('مرحبًا زان إكس كونتر، عايز أعرف تفاصيل قطعة بالمواصفات دي:');
+    lines.push('مرحبًا ZAN X CORNER، عايز أعرف تفاصيل قطعة بالمواصفات دي:');
     lines.push('• القسم: ' + sec.name);
     lines.push('• التفاصيل والأعداد والمقاسات:');
     chosen().forEach(function (p) {

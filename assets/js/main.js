@@ -85,7 +85,7 @@
         return;
       }
       var lines = [
-        'طلب حجز — زان إكس كونتر',
+        'طلب حجز — ZAN X CORNER',
         'الاسم: ' + name,
         'المنطقة: ' + (area || '—'),
         'الموبايل: ' + phone,
@@ -163,7 +163,7 @@
         }
         var method = payMethod && payMethod.value === 'wallet' ? 'محفظة إلكترونية' : 'إنستاباي';
         var lines = [
-          'مرحبًا زان إكس كونتر، حوّلت العربون وهبعت صورة الإيصال هنا.',
+          'مرحبًا ZAN X CORNER، حوّلت العربون وهبعت صورة الإيصال هنا.',
           '• الاسم: ' + name,
           '• المبلغ المحول: ' + amountRaw + ' جنيه',
           '• رقم الموبايل: ' + phone,
@@ -288,7 +288,7 @@
           '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>' +
         '</button>' +
         '<h2 class="installsheet__title" id="installsheet-title">ثبّت الموقع كتطبيق</h2>' +
-        '<p class="installsheet__lede">خلي زان إكس كونتر أيقونة على شاشة موبايلك، وتفتحها على طول من غير ما تدوّر على اللينك.</p>' +
+        '<p class="installsheet__lede">خلي ZAN X CORNER أيقونة على شاشة موبايلك، وتفتحها على طول من غير ما تدوّر على اللينك.</p>' +
         '<ol class="installsheet__steps">' +
           '<li>افتح الموقع من متصفح Chrome على الأندرويد.</li>' +
           '<li>دوس على النقط التلاتة فوق على اليمين.</li>' +
