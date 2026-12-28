@@ -2,7 +2,7 @@
    ZAN X CORNER — service worker
    Shell precache + offline fallback. Bump VERSION when the shell changes.
    ========================================================================== */
-var VERSION = 'zanx-corner-v63';
+var VERSION = 'zanx-corner-v64';
 var SHELL = VERSION + '-shell';
 var RUNTIME = VERSION + '-runtime';
 
@@ -37,7 +37,6 @@ var PRECACHE = [
   'design', 'visit', '404', 'offline',
   'tips', 'tips-measure', 'tips-fabric', 'tips-wood', 'tips-sizes',
   'manifest.json',
-  'en/manifest.json',
   'assets/fonts/fonts.css',
   'assets/css/main.css', 'assets/css/materials.css', 'assets/css/configurator.css',
   'assets/css/lang.css', 'assets/css/en.css',
