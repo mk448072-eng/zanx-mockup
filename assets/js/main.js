@@ -67,6 +67,34 @@
       var el = document.getElementById(id);
       if (el) el.addEventListener('input', function () { setErr(id, ''); });
     });
+
+    var ARD = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    function toAr(v) { return String(v).replace(/[0-9]/g, function (d) { return ARD[+d]; }); }
+    var DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    function arDate(iso) {
+      var p = iso.split('-');
+      if (p.length !== 3) return iso;
+      var d = new Date(+p[0], +p[1] - 1, +p[2]);
+      return DAYS[d.getDay()] + ' ' + toAr(+p[2]) + ' ' + MONTHS[+p[1] - 1] + ' ' + toAr(+p[0]);
+    }
+    function arTime(v) {
+      var p = String(v).split(':');
+      if (p.length < 2) return v;
+      var h = +p[0], mi = +p[1];
+      var suffix = h < 12 ? 'ص' : 'م';
+      var h12 = h % 12; if (h12 === 0) h12 = 12;
+      return toAr(h12) + ':' + (mi < 10 ? '٠' : '') + toAr(mi) + ' ' + suffix;
+    }
+    var dayInput = document.getElementById('bk-day');
+    var timeInput = document.getElementById('bk-time');
+    if (dayInput) {
+      var t0 = new Date();
+      var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      dayInput.min = t0.getFullYear() + '-' + pad(t0.getMonth() + 1) + '-' + pad(t0.getDate());
+      dayInput.addEventListener('change', function () { setErr('bk-day', ''); });
+    }
+    if (timeInput) timeInput.addEventListener('change', function () { setErr('bk-day', ''); });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var name = (document.getElementById('bk-name').value || '').trim();
@@ -75,8 +103,11 @@
       var phone = phoneRaw.replace(/[^0-9]/g, '');
       var type = document.getElementById('bk-type').value || '';
       var day = (document.getElementById('bk-day').value || '').trim();
+      var time = (document.getElementById('bk-time').value || '').trim();
       var ok = true;
       if (!name) { setErr('bk-name', 'اكتب الاسم الكريم.'); ok = false; }
+      if (!day) { setErr('bk-day', 'اختار يوم الزيارة.'); ok = false; }
+      else if (!time) { setErr('bk-day', 'اختار وقت الزيارة.'); ok = false; }
       if (!phone) { setErr('bk-phone', 'اكتب رقم الموبايل.'); ok = false; }
       else if (!EG.test(phone)) { setErr('bk-phone', 'رقم الموبايل مش صحيح. اكتب 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.'); ok = false; }
       if (!ok) {
@@ -90,7 +121,7 @@
         'المنطقة: ' + (area || '—'),
         'الموبايل: ' + phone,
         'نوع الطلب: ' + type,
-        'اليوم المفضل: ' + (day || '—')
+        'اليوم المفضل: ' + (day ? arDate(day) + (time ? ' — ' + arTime(time) : '') : '—')
       ];
       window.open('https://wa.me/201141555044?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
     });
