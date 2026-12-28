@@ -50,6 +50,9 @@
     anterie: 'full', rkna: 'full', tajalid: 'none', abwab: 'none'
   };
 
+  /* opening type — only for «دولاب / دريسنج» in the bedroom section (nom-1) */
+  var OPENING = { 'nom-1': ['مفصلي', 'جرار'] };
+
   /* give every part a stable id */
   SECTIONS.forEach(function (s) {
     s.parts = s.parts.map(function (p, i) { return { id: s.id + '-' + i, name: p[0], size: p[1] }; });
@@ -79,7 +82,7 @@
     state.sec = i;
     state.parts = {};
     SECTIONS[i].parts.forEach(function (p, k) {
-      state.parts[p.id] = { qty: k === 0 ? 1 : 0, size: p.size, color: '' };
+      state.parts[p.id] = { qty: k === 0 ? 1 : 0, size: p.size, color: '', opening: OPENING[p.id] ? OPENING[p.id][0] : '' };
     });
   }
 
@@ -141,6 +144,13 @@
       var st = state.parts[p.id];
       var qty = '';
       for (var q = 0; q <= 6; q++) qty += '<option value="' + q + '"' + (q === st.qty ? ' selected' : '') + '>' + ar(q) + '</option>';
+      var opening = '';
+      if (OPENING[p.id]) {
+        opening = '<label class="fld fld--opening"><span>نوع الفتح</span><select data-f="opening">' +
+          OPENING[p.id].map(function (o) {
+            return '<option value="' + o + '"' + (st.opening === o ? ' selected' : '') + '>' + o + '</option>';
+          }).join('') + '</select></label>';
+      }
       var cols = '<option value="">نفس اللون الأساسي</option>' + COLORS.map(function (c) {
         return '<option value="' + c[0] + '"' + (st.color === c[0] ? ' selected' : '') + '>' + c[0] + '</option>';
       }).join('');
@@ -150,6 +160,7 @@
           '<label class="fld"><span>العدد</span><select data-f="qty">' + qty + '</select></label>' +
           '<label class="fld"><span>المقاس (سم)</span><input data-f="size" type="text" dir="ltr" inputmode="numeric" value="' + st.size + '" aria-label="مقاس ' + p.name + ' بالسنتيمتر"></label>' +
           '<label class="fld"><span>لون القطعة</span><select data-f="color">' + cols + '</select></label>' +
+          opening +
         '</div>' +
       '</div>';
     }).join('');
@@ -167,7 +178,7 @@
       el['sum-parts'].innerHTML = '<ul>' + picked.map(function (p) {
         var st = state.parts[p.id];
         return '<li>' + ar(st.qty) + ' × ' + p.name + ' (' + LRI + ar(clean(st.size)) + PDI + ' سم)' +
-          (st.color ? ' — ' + st.color : '') + '</li>';
+          (st.opening ? ' — فتح ' + st.opening : '') + (st.color ? ' — ' + st.color : '') + '</li>';
       }).join('') + '</ul>';
     }
 
@@ -199,7 +210,7 @@
     lines.push('• التفاصيل والأعداد والمقاسات:');
     chosen().forEach(function (p) {
       var st = state.parts[p.id];
-      lines.push('  - ' + st.qty + '× ' + p.name + ' (' + LRI + clean(st.size) + PDI + ' سم)' + (st.color ? ' [' + st.color + ']' : ''));
+      lines.push('  - ' + st.qty + '× ' + p.name + ' (' + LRI + clean(st.size) + PDI + ' سم)' + (st.opening ? ' — فتح ' + st.opening : '') + (st.color ? ' [' + st.color + ']' : ''));
     });
     lines.push('• التنفيذ: ' + EXEC[state.exec]);
     var m = fabricMode();
@@ -249,6 +260,7 @@
     if (f === 'qty') st.qty = parseInt(e.target.value, 10) || 0;
     else if (f === 'size') st.size = e.target.value;
     else if (f === 'color') st.color = e.target.value;
+    else if (f === 'opening') st.opening = e.target.value;
     renderSummary();
   }
 
