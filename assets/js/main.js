@@ -68,8 +68,8 @@
       if (el) el.addEventListener('input', function () { setErr(id, ''); });
     });
 
-    var ARD = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-    function toAr(v) { return String(v).replace(/[0-9]/g, function (d) { return ARD[+d]; }); }
+    /* Western digits throughout, to match the rest of the site */
+    function toAr(v) { return String(v); }
     var DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
     var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
     function arDate(iso) {
@@ -84,7 +84,7 @@
       var h = +p[0], mi = +p[1];
       var suffix = h < 12 ? 'ص' : 'م';
       var h12 = h % 12; if (h12 === 0) h12 = 12;
-      return toAr(h12) + ':' + (mi < 10 ? '٠' : '') + toAr(mi) + ' ' + suffix;
+      return toAr(h12) + ':' + (mi < 10 ? '0' : '') + toAr(mi) + ' ' + suffix;
     }
     var dayInput = document.getElementById('bk-day');
     var timeInput = document.getElementById('bk-time');
