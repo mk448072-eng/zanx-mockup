@@ -78,6 +78,12 @@
   function ar(v) { return String(v).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function clean(v) { return String(v == null ? '' : v).replace(/[\r\n\t]+/g, ' ').trim(); }
 
+  /* a size is digits only, optionally «180×200» (×, x or X) */
+  function sizeOk(v) {
+    var t = String(v == null ? '' : v).trim();
+    return /^[0-9\u0660-\u0669]+(\s*[\u00D7xX]\s*[0-9\u0660-\u0669]+)?$/.test(t);
+  }
+
   function initParts(i) {
     state.sec = i;
     state.parts = {};
@@ -88,6 +94,14 @@
 
   function chosen() {
     return SECTIONS[state.sec].parts.filter(function (p) { return state.parts[p.id].qty > 0; });
+  }
+
+  function badSizes() {
+    return chosen().filter(function (p) { return !sizeOk(state.parts[p.id].size); });
+  }
+
+  function goodChosen() {
+    return chosen().filter(function (p) { return sizeOk(state.parts[p.id].size); });
   }
 
   /* ---------- static controls ---------- */
@@ -158,7 +172,8 @@
         '<span class="part__name">' + p.name + '</span>' +
         '<div class="part__fields">' +
           '<label class="fld"><span>العدد</span><select data-f="qty">' + qty + '</select></label>' +
-          '<label class="fld"><span>المقاس (سم)</span><input data-f="size" type="text" dir="ltr" inputmode="numeric" value="' + st.size + '" aria-label="مقاس ' + p.name + ' بالسنتيمتر"></label>' +
+          '<label class="fld"><span>المقاس (سم)</span><input data-f="size" type="text" dir="ltr" inputmode="numeric" value="' + st.size + '" aria-label="مقاس ' + p.name + ' بالسنتيمتر"' + (sizeOk(st.size) ? '' : ' aria-invalid="true"') + '>' +
+            '<span class="fld__err"' + (sizeOk(st.size) ? ' hidden' : '') + '>اكتب المقاس بالأرقام، مثال: 180×200</span></label>' +
           '<label class="fld"><span>لون القطعة</span><select data-f="color">' + cols + '</select></label>' +
           opening +
         '</div>' +
@@ -171,15 +186,17 @@
     var sec = SECTIONS[state.sec];
     el['sum-sec'].textContent = sec.name;
 
-    var picked = chosen();
+    var picked = goodChosen();
+    var bad = badSizes();
+    var warn = bad.length ? '<span class="summary__empty">فيه مقاس مكتوب غلط — صحّحه عشان يظهر في الملخص.</span>' : '';
     if (!picked.length) {
-      el['sum-parts'].innerHTML = '<span class="summary__empty">لسه مفيش أجزاء — خلي العدد ١ على الأقل لقطعة واحدة.</span>';
+      el['sum-parts'].innerHTML = warn || '<span class="summary__empty">لسه مفيش أجزاء — خلي العدد ١ على الأقل لقطعة واحدة.</span>';
     } else {
       el['sum-parts'].innerHTML = '<ul>' + picked.map(function (p) {
         var st = state.parts[p.id];
         return '<li>' + ar(st.qty) + ' × ' + p.name + ' (' + LRI + ar(clean(st.size)) + PDI + ' سم)' +
           (st.opening ? ' — نوع الفتح: ' + st.opening : '') + (st.color ? ' — ' + st.color : '') + '</li>';
-      }).join('') + '</ul>';
+      }).join('') + '</ul>' + warn;
     }
 
     el['sum-exec'].textContent = EXEC[state.exec];
@@ -208,7 +225,7 @@
     lines.push('مرحبًا ZAN X CORNER، عايز أعرف تفاصيل قطعة بالمواصفات دي:');
     lines.push('• القسم: ' + sec.name);
     lines.push('• التفاصيل والأعداد والمقاسات:');
-    chosen().forEach(function (p) {
+    goodChosen().forEach(function (p) {
       var st = state.parts[p.id];
       lines.push('  - ' + st.qty + '× ' + p.name + ' (' + LRI + clean(st.size) + PDI + ' سم)' + (st.opening ? ' — نوع الفتح: ' + st.opening : '') + (st.color ? ' [' + st.color + ']' : ''));
     });
@@ -258,7 +275,13 @@
     var st = state.parts[card.getAttribute('data-part')];
     if (!st) return;
     if (f === 'qty') st.qty = parseInt(e.target.value, 10) || 0;
-    else if (f === 'size') st.size = e.target.value;
+    else if (f === 'size') {
+      st.size = e.target.value;
+      var ok = sizeOk(st.size);
+      e.target.setAttribute('aria-invalid', ok ? 'false' : 'true');
+      var err = card.querySelector('.fld__err');
+      if (err) err.hidden = ok;
+    }
     else if (f === 'color') st.color = e.target.value;
     else if (f === 'opening') st.opening = e.target.value;
     renderSummary();
@@ -299,6 +322,10 @@
   el.send.addEventListener('click', function () {
     if (!chosen().length) {
       el.alert.textContent = 'حدّد قطعة واحدة على الأقل قبل الإرسال.';
+      return;
+    }
+    if (badSizes().length) {
+      el.alert.textContent = 'فيه مقاس مكتوب غلط — صحّحه الأول قبل الإرسال.';
       return;
     }
     el.alert.textContent = '';
