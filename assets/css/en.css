@@ -38,3 +38,18 @@ html[dir="ltr"] .floater:hover .floater__label,
 html[dir="ltr"] .floater:focus-visible .floater__label {
   transform: translateY(-50%) translateX(0);
 }
+
+/* The English navigation labels are wider than the Arabic ones, so the same
+   row needs a little less spacing, and folds into the menu earlier than on
+   the Arabic page. Without this the showroom button is cut off between
+   roughly 1080px and 1400px. */
+@media (max-width: 1400px) {
+  html[dir="ltr"] .nav { gap: 0.8rem; }
+  html[dir="ltr"] .nav__link { font-size: 0.86rem; }
+  html[dir="ltr"] .header-cta { padding: 0.8rem 1.15rem; font-size: 0.8rem; }
+}
+@media (max-width: 1300px) {
+  html[dir="ltr"] .nav,
+  html[dir="ltr"] .header-cta { display: none; }
+  html[dir="ltr"] .burger { display: inline-flex; }
+}
