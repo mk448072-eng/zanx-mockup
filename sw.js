@@ -2,12 +2,13 @@
    ZAN X CORNER — service worker
    Shell precache + offline fallback. Bump VERSION when the shell changes.
    ========================================================================== */
-var VERSION = 'zanx-corner-v51';
+var VERSION = 'zanx-corner-v52';
 var SHELL = VERSION + '-shell';
 var RUNTIME = VERSION + '-runtime';
 
 var PRECACHE = [
   './',
+  'en/',
   'works', 'nom', 'sofra', 'atfal',
   'anterie', 'rkna', 'kitchens', 'cladding', 'doors',
   'piece-dressing', 'piece-wardrobe', 'piece-single-bed', 'piece-chest',
@@ -16,7 +17,8 @@ var PRECACHE = [
   'manifest.json',
   'assets/fonts/fonts.css',
   'assets/css/main.css', 'assets/css/materials.css', 'assets/css/configurator.css',
-  'assets/js/main.js', 'assets/js/configurator.js',
+  'assets/css/lang.css', 'assets/css/en.css',
+  'assets/js/main.js', 'assets/js/configurator.js', 'assets/js/main.en.js',
   'assets/img/favicon.svg', 'assets/img/brand-logo.png', 'assets/img/brand-logo-96.webp', 'assets/img/icon-192.png', 'assets/img/icon-512.png',
   'assets/img/apple-touch-icon.png', 'assets/img/instapay-logo.png', 'assets/img/instapay-logo-160.webp'
 ];
