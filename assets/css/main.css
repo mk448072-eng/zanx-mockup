@@ -149,8 +149,8 @@ p { margin: 0; }
   letter-spacing: 0.24em; text-transform: uppercase; color: var(--warm-grey); white-space: nowrap;
 }
 .brand__tagline {
-  font-family: var(--font-latin); font-size: 0.6rem; font-weight: 400;
-  letter-spacing: 0.26em; color: var(--brass); white-space: nowrap;
+  font-family: var(--font-latin); font-size: 0.72rem; font-weight: 400;
+  letter-spacing: 0.22em; color: var(--brass); white-space: nowrap;
 }
 .nav { display: flex; align-items: center; gap: clamp(1rem, 1.7vw, 2rem); }
 .nav__link {
