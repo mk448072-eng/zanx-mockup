@@ -20,7 +20,7 @@
   var SECTIONS = [
     { id: 'nom', name: 'Bedrooms', parts: [['Master bed', '180×200'], ['Wardrobe / dressing table', '240×260'], ['Dressing table', '120×45'], ['Bedside chest', '55×45'], ['Bench', '130×45']] },
     { id: 'sofra', name: 'Dining', parts: [['Dining table', '180×90'], ['Dining chair', '45×50'], ['Sideboard', '180×45'], ['Display cabinet', '100×40'], ['Console', '120×40']] },
-    { id: 'atfal', name: 'Kids' rooms', parts: [['Kids' bed', '100×190'], ['Bunk bed', '100×200'], ['Kids' wardrobe', '180×220'], ['Study desk', '120×60'], ['Shelving', '100×180'], ['Bedside chest', '55×45']] },
+    { id: 'atfal', name: 'Kids\' rooms', parts: [['Kids\' bed', '100×190'], ['Bunk bed', '100×200'], ['Kids\' wardrobe', '180×220'], ['Study desk', '120×60'], ['Shelving', '100×180'], ['Bedside chest', '55×45']] },
     { id: 'matabekh', name: 'Kitchens', parts: [['Base units', '300×60'], ['Wall units', '300×35'], ['Drawers', '60×45']] },
     { id: 'anterie', name: 'Living rooms', parts: [['Sofa', '220×90'], ['Armchair', '85×85'], ['Coffee table', '120×60'], ['Side table', '50×50'], ['TV unit', '180×45'], ['Shelving', '100×180'], ['Pouffe', '45×45']] },
     { id: 'rkna', name: 'Corner sofas', parts: [['Straight section', '180×90'], ['Corner section', '280×200'], ['Chaise', '90×160'], ['Pouffe', '45×45'], ['Table', '90×60']] },
