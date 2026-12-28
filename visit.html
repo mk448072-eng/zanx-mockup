@@ -203,8 +203,14 @@
         <div class="field">
           <label class="field__label" for="bk-day">اليوم المفضل</label>
           <div class="field__row">
-            <input class="field__input" id="bk-day" name="day" type="date" dir="ltr">
-            <input class="field__input" id="bk-time" name="time" type="time" dir="ltr" aria-label="الوقت المفضل">
+            <span class="field__wrap">
+              <input class="field__input" id="bk-day" name="day" type="date" dir="ltr" required>
+              <span class="field__ph" aria-hidden="true">اختار اليوم</span>
+            </span>
+            <span class="field__wrap">
+              <input class="field__input" id="bk-time" name="time" type="time" dir="ltr" aria-label="الوقت المفضل" required>
+              <span class="field__ph" aria-hidden="true">اختار الوقت</span>
+            </span>
           </div>
           <span class="field__err" id="bk-day-err" aria-live="polite"></span>
         </div>
