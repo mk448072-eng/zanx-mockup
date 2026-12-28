@@ -74,7 +74,7 @@
 
   function fabricMode() { return FABRIC_MODE[SECTIONS[state.sec].id] || 'full'; }
 
-  var AR = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  var AR = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
   function ar(v) { return String(v).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function clean(v) { return String(v == null ? '' : v).replace(/[\r\n\t]+/g, ' ').trim(); }
 
@@ -190,7 +190,7 @@
     var bad = badSizes();
     var warn = bad.length ? '<span class="summary__empty">فيه مقاس مكتوب غلط — صحّحه عشان يظهر في الملخص.</span>' : '';
     if (!picked.length) {
-      el['sum-parts'].innerHTML = warn || '<span class="summary__empty">لسه مفيش أجزاء — خلي العدد ١ على الأقل لقطعة واحدة.</span>';
+      el['sum-parts'].innerHTML = warn || '<span class="summary__empty">لسه مفيش أجزاء — خلي العدد 1 على الأقل لقطعة واحدة.</span>';
     } else {
       el['sum-parts'].innerHTML = '<ul>' + picked.map(function (p) {
         var st = state.parts[p.id];
