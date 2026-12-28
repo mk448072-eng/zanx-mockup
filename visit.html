@@ -202,7 +202,10 @@
 
         <div class="field">
           <label class="field__label" for="bk-day">اليوم المفضل</label>
-          <input class="field__input" id="bk-day" name="day" type="text" placeholder="مثال: الجمعة ٥ مساءً">
+          <div class="field__row">
+            <input class="field__input" id="bk-day" name="day" type="date">
+            <input class="field__input" id="bk-time" name="time" type="time" aria-label="الوقت المفضل">
+          </div>
           <span class="field__err" id="bk-day-err" aria-live="polite"></span>
         </div>
 
