@@ -43,7 +43,7 @@
     ['Soft cashmere', '#C7A6A1'], ['Matte black', '#1A1A1A']
   ];
 
-  var EXEC = ['A change to a model from the showroom', 'A photo of a model to reproduce'];
+  var EXEC = ['A change to a showroom model', 'A photo of a model to reproduce'];
 
   /* which fabric steps a section needs:
      full  → fabric type + fabric colour
@@ -192,9 +192,9 @@
 
     var picked = goodChosen();
     var bad = badSizes();
-    var warn = bad.length ? '<span class="summary__empty">A size is entered incorrectly. Correct it for it to appear in the summary.</span>' : '';
+    var warn = bad.length ? '<span class="summary__empty">One of the sizes is not valid. Correct it for it to appear in the summary.</span>' : '';
     if (!picked.length) {
-      el['sum-parts'].innerHTML = warn || '<span class="summary__empty">No parts yet. Set the quantity to at least 1 for one piece.</span>';
+      el['sum-parts'].innerHTML = warn || '<span class="summary__empty">No parts chosen yet. Set a quantity of 1 or more for at least one piece.</span>';
     } else {
       el['sum-parts'].innerHTML = '<ul>' + picked.map(function (p) {
         var st = state.parts[p.id];
