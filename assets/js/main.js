@@ -282,8 +282,8 @@
     });
   }
 
-  var btn = document.querySelector('[data-pwa-install]');
-  if (!btn) { return; }
+  var btns = Array.prototype.slice.call(document.querySelectorAll('[data-pwa-install]'));
+  if (!btns.length) { return; }
 
   var deferred = null;
   var sheet = null;
@@ -299,8 +299,10 @@
   function setDismissed() {
     try { sessionStorage.setItem(DISMISS_KEY, '1'); } catch (e) {}
   }
+  var opener = null;
   function sync() {
-    btn.hidden = isInstalled() || isDismissed();
+    var hide = isInstalled() || isDismissed();
+    btns.forEach(function (b) { b.hidden = hide; });
   }
 
   function buildSheet() {
@@ -353,7 +355,7 @@
     sheet.classList.remove('is-open');
     sheet.setAttribute('aria-hidden', 'true');
     document.removeEventListener('keydown', onKey);
-    btn.focus();
+    if (opener) opener.focus();
   }
   function onKey(event) {
     if (event.key === 'Escape') { closeSheet(); }
@@ -370,7 +372,11 @@
     sync();
   });
 
+  btns.forEach(function (btn) {
   btn.addEventListener('click', function () {
+    opener = btn;
+    var burger = document.getElementById('burger');
+    if (burger && burger.getAttribute('aria-expanded') === 'true') burger.click();
     if (deferred && deferred.prompt) {
       var prompt = deferred;
       deferred = null;
@@ -384,6 +390,7 @@
       return;
     }
     openSheet();
+  });
   });
 
   sync();
