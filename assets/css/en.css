@@ -1,0 +1,40 @@
+/* ==========================================================================
+   ZAN X CORNER — English page (LTR) adjustments.
+   Loaded by /en/ only. The Arabic page never loads this file.
+   Everything here mirrors something the shared CSS does for right-to-left:
+   nothing else about the design changes.
+   ========================================================================== */
+
+/* The Arabic display face (Amiri) is chosen for Arabic script. For Latin
+   headings the English page uses the brand's Latin serif, the one already
+   used for the logo, the eyebrows and the section numbers. */
+html[dir="ltr"] {
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+}
+
+/* Text fields follow the reading direction. */
+html[dir="ltr"] .field__input,
+html[dir="ltr"] .payform .field__input { text-align: left; }
+html[dir="ltr"] .payform .field__input::placeholder { text-align: left; }
+
+/* Account numbers sit at the start of their card. */
+html[dir="ltr"] .paycard__num { text-align: left; }
+
+/* Showroom phone numbers line up at the start. */
+html[dir="ltr"] .visit__numbers a { justify-content: flex-start; }
+
+/* Arrows point along the reading direction. The SVG is mirrored, so the
+   hover shift is mirrored with it. */
+html[dir="ltr"] .btn svg,
+html[dir="ltr"] .link-arrow svg,
+html[dir="ltr"] .cat__go svg,
+html[dir="ltr"] .workshop-nav button svg { transform: scaleX(-1); }
+html[dir="ltr"] .link-arrow:hover svg { transform: scaleX(-1) translateX(-4px); }
+html[dir="ltr"] .cat:hover .cat__go { transform: translateX(3px); }
+
+/* The floating contact labels slide in from the reading start. */
+html[dir="ltr"] .floater__label { transform: translateY(-50%) translateX(-6px); }
+html[dir="ltr"] .floater:hover .floater__label,
+html[dir="ltr"] .floater:focus-visible .floater__label {
+  transform: translateY(-50%) translateX(0);
+}
