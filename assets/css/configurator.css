@@ -45,6 +45,7 @@
 @media (min-width: 520px) {
   .part__fields { grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
 }
+.fld--opening { grid-column: 1 / -1; }
 .part__note { margin: 0; font-size: 0.72rem; color: var(--warm-grey); }
 
 .fld { display: grid; gap: 0.3rem; min-inline-size: 0; }
