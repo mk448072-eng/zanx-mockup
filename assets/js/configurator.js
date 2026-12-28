@@ -178,7 +178,7 @@
       el['sum-parts'].innerHTML = '<ul>' + picked.map(function (p) {
         var st = state.parts[p.id];
         return '<li>' + ar(st.qty) + ' × ' + p.name + ' (' + LRI + ar(clean(st.size)) + PDI + ' سم)' +
-          (st.opening ? ' — فتح ' + st.opening : '') + (st.color ? ' — ' + st.color : '') + '</li>';
+          (st.opening ? ' — نوع الفتح: ' + st.opening : '') + (st.color ? ' — ' + st.color : '') + '</li>';
       }).join('') + '</ul>';
     }
 
