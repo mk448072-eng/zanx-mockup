@@ -999,3 +999,12 @@ html[data-theme="dark"] {
 }
 .workshop-nav button:hover:not(:disabled) { background: var(--ink); color: var(--cream); border-color: var(--ink); }
 .workshop-nav button:disabled { opacity: 0.28; cursor: default; }
+
+/* Narrow phones (320-389px): the fixed contact column at the inline-end of the
+   screen sits on top of the end of the hero heading. Giving the heading that
+   much room keeps the two apart; inline-end follows the writing direction, so
+   the same rule holds for Arabic and English. Nothing changes at 390px and up,
+   and the heading's font and size are untouched. */
+@media (max-width: 389px) {
+  .hero__title { max-inline-size: calc(100% - 4.5rem); }
+}
