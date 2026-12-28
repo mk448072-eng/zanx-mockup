@@ -648,6 +648,18 @@ select.field__input {
 .menu__close:focus, .menu__bar-close:focus, .burger:focus { outline: none; }
 .menu__close:focus-visible, .menu__bar-close:focus-visible, .burger:focus-visible { outline: 1px solid var(--brass-soft); outline-offset: 4px; }
 .field__row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+.field__wrap { position: relative; display: block; min-inline-size: 0; }
+.field__wrap .field__input { inline-size: 100%; }
+.field__wrap input[type="date"], .field__wrap input[type="time"] { color: transparent; }
+.field__wrap input[type="date"]:valid, .field__wrap input[type="time"]:valid { color: var(--ink); }
+.field__wrap input[type="date"]::-webkit-calendar-picker-indicator,
+.field__wrap input[type="time"]::-webkit-calendar-picker-indicator { opacity: 1; }
+.field__ph {
+  position: absolute; inset-block: 0; inset-inline-start: 0.9rem;
+  display: flex; align-items: center;
+  font-size: 0.95rem; color: var(--warm-grey); pointer-events: none;
+}
+.field__wrap input:valid + .field__ph { display: none; }
 .field__err { min-block-size: 0; font-size: 0.78rem; line-height: 1.5; color: var(--brass); }
 .field__err:empty { display: none; }
 .field.is-invalid .field__input { border-color: var(--brass); }
