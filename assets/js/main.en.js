@@ -1,0 +1,472 @@
+/* ==========================================================================
+   ZAN X CORNER — main script for the English pages.
+   Same behaviour as assets/js/main.js; the interface strings are in English.
+   The Arabic pages keep loading main.js, so neither version can break the
+   other one.
+   ========================================================================== */
+(function () {
+  var header = document.getElementById('header');
+  var burger = document.getElementById('burger');
+  var menu = document.getElementById('menu');
+  var menuClose = document.getElementById('menu-close');
+  var bar = document.getElementById('annbar');
+  var barClose = document.getElementById('annbar-close');
+  var KEY = 'zx-annbar-closed';
+
+  function onScroll() {
+    if (!header) return;
+    header.classList.toggle('is-scrolled', window.scrollY > 12);
+  }
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  /* announcement bar inside the menu: hidden for the rest of this visit only.
+     sessionStorage keeps it hidden while the visitor moves between pages in the
+     same tab, and a new visit shows the bar again. */
+  function store(v) { try { sessionStorage.setItem(KEY, v); } catch (e) {} }
+  function read() { try { return sessionStorage.getItem(KEY); } catch (e) { return null; } }
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  if (bar && read() === '1') bar.hidden = true;
+  if (barClose) {
+    barClose.addEventListener('click', function () {
+      if (bar) bar.hidden = true;
+      store('1');
+    });
+  }
+
+  function setMenu(open) {
+    if (!menu || !burger) return;
+    burger.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-hidden', String(!open));
+    menu.classList.toggle('is-open', open);
+    document.body.classList.toggle('is-locked', open);
+    if (open) menu.focus({ preventScroll: true });
+  }
+  if (burger) {
+    burger.addEventListener('click', function () {
+      setMenu(burger.getAttribute('aria-expanded') !== 'true');
+    });
+  }
+  if (menuClose) menuClose.addEventListener('click', function () { setMenu(false); });
+  if (menu) {
+    menu.addEventListener('click', function (e) {
+      if (e.target.closest('a')) setMenu(false);
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setMenu(false);
+  });
+
+  /* booking form: builds a WhatsApp message, nothing goes to a server */
+  var form = document.getElementById('book-form');
+  if (form) {
+    var EG = /^01[0125][0-9]{8}$/;
+    function setErr(id, msg) {
+      var input = document.getElementById(id);
+      var err = document.getElementById(id + '-err');
+      if (!input || !err) return;
+      err.textContent = msg || '';
+      var f = input.closest('.field');
+      if (f) f.classList.toggle('is-invalid', !!msg);
+    }
+    ['bk-name', 'bk-phone'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('input', function () { setErr(id, ''); });
+    });
+
+    var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    function enDate(iso) {
+      var p = iso.split('-');
+      if (p.length !== 3) return iso;
+      var d = new Date(+p[0], +p[1] - 1, +p[2]);
+      return DAYS[d.getDay()] + ' ' + (+p[2]) + ' ' + MONTHS[+p[1] - 1] + ' ' + p[0];
+    }
+    function enTime(v) {
+      var p = String(v).split(':');
+      if (p.length < 2) return v;
+      var h = +p[0], mi = +p[1];
+      var suffix = h < 12 ? 'am' : 'pm';
+      var h12 = h % 12; if (h12 === 0) h12 = 12;
+      return h12 + ':' + (mi < 10 ? '0' : '') + mi + ' ' + suffix;
+    }
+    var dayInput = document.getElementById('bk-day');
+    var timeInput = document.getElementById('bk-time');
+    if (dayInput) {
+      var t0 = new Date();
+      var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      dayInput.min = t0.getFullYear() + '-' + pad(t0.getMonth() + 1) + '-' + pad(t0.getDate());
+      dayInput.addEventListener('change', function () { setErr('bk-day', ''); });
+    }
+    if (timeInput) timeInput.addEventListener('change', function () { setErr('bk-day', ''); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = (document.getElementById('bk-name').value || '').trim();
+      var area = (document.getElementById('bk-area').value || '').trim();
+      var phoneRaw = (document.getElementById('bk-phone').value || '').trim();
+      var phone = phoneRaw.replace(/[^0-9]/g, '');
+      var type = document.getElementById('bk-type').value || '';
+      var day = (document.getElementById('bk-day').value || '').trim();
+      var time = (document.getElementById('bk-time').value || '').trim();
+      var ok = true;
+      if (!name) { setErr('bk-name', 'A full name is required.'); ok = false; }
+      if (!day) { setErr('bk-day', 'A day for the visit is required.'); ok = false; }
+      else if (!time) { setErr('bk-day', 'A time for the visit is required.'); ok = false; }
+      if (!phone) { setErr('bk-phone', 'A mobile number is required.'); ok = false; }
+      else if (!EG.test(phone)) { setErr('bk-phone', 'That mobile number is not valid. 11 digits are needed, starting with 010, 011, 012 or 015.'); ok = false; }
+      if (!ok) {
+        var first = form.querySelector('.field.is-invalid .field__input');
+        if (first) first.focus({ preventScroll: false });
+        return;
+      }
+      var lines = [
+        'Booking request: ZAN X CORNER',
+        'Name: ' + name,
+        'Area: ' + (area || '-'),
+        'Mobile: ' + phone,
+        'Request type: ' + type,
+        'Preferred day: ' + (day ? enDate(day) + (time ? ', ' + enTime(time) : '') : '-')
+      ];
+      window.open('https://wa.me/201141555044?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+    });
+  }
+
+  /* deposit modal: wallet / InstaPay numbers + a WhatsApp receipt message */
+  var payModal = document.getElementById('paymodal');
+  if (payModal) {
+    var payForm = document.getElementById('payform');
+    var payMethod = document.getElementById('pm-method');
+    var payCard = payModal.querySelector('.paymodal__card');
+    var payOpener = null;
+    var openPay = function (which, opener) {
+      payOpener = opener || null;
+      if (payMethod && which) payMethod.value = which;
+      payModal.classList.add('is-open');
+      payModal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('is-locked');
+      if (payCard) { try { payCard.focus({ preventScroll: true }); } catch (e) { payCard.focus(); } }
+    };
+    var closePay = function () {
+      payModal.classList.remove('is-open');
+      payModal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('is-locked');
+      if (payOpener) {
+        try { payOpener.focus({ preventScroll: true }); } catch (e) { payOpener.focus(); }
+        payOpener = null;
+      }
+    };
+    [].slice.call(document.querySelectorAll('[data-pay]')).forEach(function (btn) {
+      btn.addEventListener('click', function () { openPay(btn.getAttribute('data-pay'), btn); });
+    });
+    [].slice.call(payModal.querySelectorAll('[data-pay-close]')).forEach(function (el) {
+      el.addEventListener('click', closePay);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && payModal.classList.contains('is-open')) closePay();
+    });
+
+    if (payForm) {
+      var EG_MOBILE = /^01[0125][0-9]{8}$/;
+      var payErr = function (id, msg) {
+        var input = document.getElementById(id);
+        var err = document.getElementById(id + '-err');
+        if (!input || !err) return;
+        err.textContent = msg || '';
+        var f = input.closest('.field');
+        if (f) f.classList.toggle('is-invalid', !!msg);
+      };
+      ['pm-name', 'pm-amount', 'pm-phone'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('input', function () { payErr(id, ''); });
+      });
+      payForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = (document.getElementById('pm-name').value || '').trim();
+        var amountRaw = (document.getElementById('pm-amount').value || '').trim();
+        var amount = parseFloat(amountRaw.replace(/[^0-9.]/g, ''));
+        var phone = (document.getElementById('pm-phone').value || '').replace(/[^0-9]/g, '');
+        var ok = true;
+        if (!name) { payErr('pm-name', 'A full name is required.'); ok = false; }
+        if (!amountRaw) { payErr('pm-amount', 'The amount sent is required.'); ok = false; }
+        else if (!isFinite(amount) || amount <= 0) { payErr('pm-amount', 'A valid amount above zero is required.'); ok = false; }
+        if (!phone) { payErr('pm-phone', 'A mobile number is required.'); ok = false; }
+        else if (!EG_MOBILE.test(phone)) { payErr('pm-phone', 'That mobile number is not valid. 11 digits are needed, starting with 010, 011, 012 or 015.'); ok = false; }
+        if (!ok) {
+          var first = payForm.querySelector('.field.is-invalid .field__input');
+          if (first) first.focus({ preventScroll: false });
+          return;
+        }
+        var method = payMethod && payMethod.value === 'wallet' ? 'Mobile wallet' : 'InstaPay';
+        var lines = [
+          'Hello ZAN X CORNER, the deposit has been sent and a photo of the receipt follows here.',
+          '• Name: ' + name,
+          '• Amount sent: ' + amountRaw + ' EGP',
+          '• Mobile: ' + phone,
+          '• Payment method: ' + method,
+          'The photo of the receipt will follow in this chat.'
+        ];
+        window.open('https://wa.me/201141555044?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+      });
+    }
+  }
+
+  /* copy buttons inside the deposit modal */
+  [].slice.call(document.querySelectorAll('[data-copy]')).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var value = btn.getAttribute('data-copy');
+      var card = btn.closest('.paycard');
+      var out = card ? card.querySelector('.paycard__done') : null;
+      var report = function (okay) {
+        if (out) {
+          out.textContent = okay ? 'Copied' : 'Copy did not work. The number can be copied by hand.';
+          clearTimeout(out._t);
+          out._t = setTimeout(function () { out.textContent = ''; }, 2600);
+        }
+        if (!okay && card) {
+          var num = card.querySelector('.paycard__num');
+          if (num) {
+            var range = document.createRange();
+            range.selectNodeContents(num);
+            var sel = window.getSelection();
+            sel.removeAllRanges(); sel.addRange(range);
+          }
+        }
+      };
+      var legacyCopy = function () {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = value; ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.top = '-1000px';
+          document.body.appendChild(ta); ta.select();
+          var okay = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return okay;
+        } catch (err) { return false; }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).then(function () { report(true); }, function () { report(legacyCopy()); });
+      } else { report(legacyCopy()); }
+    });
+  });
+
+  /* the contact column hides while the footer is on screen */
+  var fixedFloaters = document.querySelector('.floaters:not(.floaters--flow)');
+  var siteFooter = document.querySelector('.site-footer');
+  if (fixedFloaters && siteFooter && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        fixedFloaters.classList.toggle('is-away', entry.isIntersecting);
+      });
+    }, { threshold: 0 }).observe(siteFooter);
+  }
+
+  var items = document.querySelectorAll('[data-reveal]');
+  if (!('IntersectionObserver' in window)) {
+    items.forEach(function (el) { el.classList.add('is-in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  items.forEach(function (el) { io.observe(el); });
+})();
+
+/* ==========================================================================
+   PWA — service worker registration + install button
+   ========================================================================== */
+(function () {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+    });
+  }
+
+  var btns = Array.prototype.slice.call(document.querySelectorAll('[data-pwa-install]'));
+  if (!btns.length) { return; }
+
+  var deferred = null;
+  var sheet = null;
+  var DISMISS_KEY = 'zanx-install-dismissed';
+
+  function isInstalled() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true;
+  }
+  function isDismissed() {
+    try { return sessionStorage.getItem(DISMISS_KEY) === '1'; } catch (e) { return false; }
+  }
+  function setDismissed() {
+    try { sessionStorage.setItem(DISMISS_KEY, '1'); } catch (e) {}
+  }
+  var opener = null;
+  function sync() {
+    var hide = isInstalled() || isDismissed();
+    btns.forEach(function (b) { b.hidden = hide; });
+  }
+
+  function buildSheet() {
+    if (sheet) { return sheet; }
+    sheet = document.createElement('div');
+    sheet.className = 'installsheet';
+    sheet.id = 'installsheet';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    sheet.setAttribute('aria-labelledby', 'installsheet-title');
+    sheet.setAttribute('aria-hidden', 'true');
+    sheet.innerHTML =
+      '<div class="installsheet__scrim" data-install-close></div>' +
+      '<div class="installsheet__card" role="document" tabindex="-1">' +
+        '<button class="installsheet__close" type="button" data-install-close aria-label="Close">' +
+          '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>' +
+        '</button>' +
+        '<h2 class="installsheet__title" id="installsheet-title">Install the site as an app</h2>' +
+        '<p class="installsheet__lede">ZAN X CORNER can be kept as an icon on the phone, and opened straight away without looking for the link.</p>' +
+        '<ol class="installsheet__steps">' +
+          '<li>Open the site in Chrome on Android.</li>' +
+          '<li>Tap the three dots at the top right.</li>' +
+          '<li>Choose "Add to Home screen" or "Install app".</li>' +
+          '<li>After confirming, the site icon appears on the home screen.</li>' +
+        '</ol>' +
+        '<p class="installsheet__note">If the option is not there, the site may be open in a browser inside another app rather than in Chrome itself.</p>' +
+      '</div>';
+    document.body.appendChild(sheet);
+
+    var card = sheet.querySelector('.installsheet__card');
+    sheet.addEventListener('click', function (event) {
+      if (event.target.closest('[data-install-close]')) { closeSheet(); }
+    });
+    sheet.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') { closeSheet(); }
+    });
+    sheet._card = card;
+    return sheet;
+  }
+
+  function openSheet() {
+    buildSheet();
+    sheet.classList.add('is-open');
+    sheet.setAttribute('aria-hidden', 'false');
+    sheet._card.focus();
+    document.addEventListener('keydown', onKey);
+  }
+  function closeSheet() {
+    if (!sheet) { return; }
+    sheet.classList.remove('is-open');
+    sheet.setAttribute('aria-hidden', 'true');
+    document.removeEventListener('keydown', onKey);
+    if (opener) opener.focus();
+  }
+  function onKey(event) {
+    if (event.key === 'Escape') { closeSheet(); }
+  }
+
+  window.addEventListener('beforeinstallprompt', function (event) {
+    event.preventDefault();
+    deferred = event;
+    sync();
+  });
+  window.addEventListener('appinstalled', function () {
+    deferred = null;
+    try { sessionStorage.removeItem(DISMISS_KEY); } catch (e) {}
+    sync();
+  });
+
+  btns.forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    opener = btn;
+    var burger = document.getElementById('burger');
+    if (burger && burger.getAttribute('aria-expanded') === 'true') burger.click();
+    if (deferred && deferred.prompt) {
+      var prompt = deferred;
+      deferred = null;
+      prompt.prompt();
+      if (prompt.userChoice && prompt.userChoice.then) {
+        prompt.userChoice.then(function (choice) {
+          if (!choice || choice.outcome !== 'accepted') { setDismissed(); }
+          sync();
+        }).catch(function () {});
+      }
+      return;
+    }
+    openSheet();
+  });
+  });
+
+  sync();
+})();
+
+
+/* ==========================================================================
+   THEME — light / dark toggle in the header
+   The visitor's choice is kept in localStorage, so it holds while they move
+   between pages and when they come back later. A small script in <head>
+   applies the stored choice before the first paint (no flash of light).
+   ========================================================================== */
+(function () {
+  var KEY = 'zanx-theme';
+  var root = document.documentElement;
+  var btn = document.querySelector('[data-theme-toggle]');
+  if (!btn) { return; }
+
+  function current() {
+    return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+
+  function paint(theme) {
+    var dark = theme === 'dark';
+    if (dark) { root.setAttribute('data-theme', 'dark'); }
+    else { root.removeAttribute('data-theme'); }
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    btn.setAttribute('aria-label', dark ? 'Light mode' : 'Dark mode');
+    btn.setAttribute('title', dark ? 'Light mode' : 'Dark mode');
+  }
+
+  paint(current());
+
+  btn.addEventListener('click', function () {
+    var next = current() === 'dark' ? 'light' : 'dark';
+    paint(next);
+    try { localStorage.setItem(KEY, next); } catch (e) {}
+  });
+
+  /* two open tabs of the site stay in step */
+  window.addEventListener('storage', function (event) {
+    if (!event.key || event.key !== KEY) { return; }
+    paint(event.newValue === 'dark' ? 'dark' : 'light');
+  });
+})();
+
+/* Workshop rail: arrows step two cards; touch devices swipe natively. */
+(function () {
+  var rail = document.getElementById('workshop-rail');
+  if (!rail) { return; }
+  var prev = document.querySelector('[data-workshop-prev]');
+  var next = document.querySelector('[data-workshop-next]');
+  var rtl = getComputedStyle(rail).direction === 'rtl';
+
+  function step() {
+    var card = rail.querySelector('.workshop-card');
+    if (!card) { return 300; }
+    var gap = parseFloat(getComputedStyle(rail).columnGap || '0') || 0;
+    return card.getBoundingClientRect().width + gap;
+  }
+  function sync() {
+    var max = rail.scrollWidth - rail.clientWidth;
+    var pos = Math.abs(rail.scrollLeft);
+    if (prev) { prev.disabled = pos <= 2; }
+    if (next) { next.disabled = pos >= max - 2; }
+  }
+  function go(dir) {
+    rail.scrollBy({ left: step() * 2 * dir * (rtl ? -1 : 1), behavior: 'smooth' });
+  }
+  if (prev) { prev.addEventListener('click', function () { go(-1); }); }
+  if (next) { next.addEventListener('click', function () { go(1); }); }
+  rail.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync);
+  sync();
+})();
