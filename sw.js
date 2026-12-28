@@ -2,17 +2,17 @@
    ZAN X CORNER — service worker
    Shell precache + offline fallback. Bump VERSION when the shell changes.
    ========================================================================== */
-var VERSION = 'zanx-corner-v47';
+var VERSION = 'zanx-corner-v49';
 var SHELL = VERSION + '-shell';
 var RUNTIME = VERSION + '-runtime';
 
 var PRECACHE = [
   './',
-  'index.html', 'works.html', 'nom.html', 'sofra.html', 'atfal.html',
-  'anterie.html', 'rkna.html', 'kitchens.html', 'cladding.html', 'doors.html',
-  'piece-dressing.html', 'piece-wardrobe.html', 'piece-single-bed.html', 'piece-chest.html',
-  'design.html', 'visit.html', '404.html', 'offline.html',
-  'tips.html', 'tips-measure.html', 'tips-fabric.html', 'tips-wood.html', 'tips-sizes.html',
+  'works', 'nom', 'sofra', 'atfal',
+  'anterie', 'rkna', 'kitchens', 'cladding', 'doors',
+  'piece-dressing', 'piece-wardrobe', 'piece-single-bed', 'piece-chest',
+  'design', 'visit', '404', 'offline',
+  'tips', 'tips-measure', 'tips-fabric', 'tips-wood', 'tips-sizes',
   'manifest.json',
   'assets/fonts/fonts.css',
   'assets/css/main.css', 'assets/css/materials.css', 'assets/css/configurator.css',
@@ -60,8 +60,8 @@ self.addEventListener('fetch', function (event) {
         return response;
       }).catch(function () {
         return caches.match(request, { ignoreSearch: true }).then(function (cached) {
-          return cached || caches.match('offline.html', { ignoreSearch: true }).then(function (offline) {
-            return offline || caches.match('index.html');
+          return cached || caches.match('offline', { ignoreSearch: true }).then(function (offline) {
+            return offline || caches.match('./');
           });
         });
       })
