@@ -18,7 +18,7 @@
   var LRI = '\u2066', PDI = '\u2069'; /* keep "180×90" reading left-to-right inside RTL text */
 
   var SECTIONS = [
-    { id: 'nom', name: 'Bedrooms', parts: [['Master bed', '180×200'], ['Wardrobe / dressing table', '240×260'], ['Dressing table', '120×45'], ['Bedside chest', '55×45'], ['Bench', '130×45']] },
+    { id: 'nom', name: 'Bedrooms', parts: [['Master bed', '180×200'], ['Wardrobe with dressing unit', '240×260'], ['Dressing table with mirror', '120×45'], ['Bedside chest', '55×45'], ['Bench', '130×45']] },
     { id: 'sofra', name: 'Dining', parts: [['Dining table', '180×90'], ['Dining chair', '45×50'], ['Sideboard', '180×45'], ['Display cabinet', '100×40'], ['Console', '120×40']] },
     { id: 'atfal', name: 'Kids\' rooms', parts: [['Kids\' bed', '100×190'], ['Bunk bed', '100×200'], ['Kids\' wardrobe', '180×220'], ['Study desk', '120×60'], ['Shelving', '100×180'], ['Bedside chest', '55×45']] },
     { id: 'matabekh', name: 'Kitchens', parts: [['Base units', '300×60'], ['Wall units', '300×35'], ['Drawers', '60×45']] },
@@ -54,7 +54,7 @@
     anterie: 'full', rkna: 'full', tajalid: 'none', abwab: 'none'
   };
 
-  /* opening type — only for «Wardrobe / dressing table» in the bedroom section (nom-1) */
+  /* opening type — only for «Wardrobe with dressing unit» in the bedroom section (nom-1) */
   var OPENING = { 'nom-1': ['Hinged', 'Sliding'] };
 
   /* give every part a stable id */
