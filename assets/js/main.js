@@ -54,6 +54,20 @@
   /* booking form: builds a WhatsApp message, nothing goes to a server */
   var form = document.getElementById('book-form');
   if (form) {
+    /* Accept a mobile number typed in any common form: +20 114 155 5044,
+       0020..., Arabic-Indic digits, spaces and dashes. Normalised to 01xxxxxxxxx
+       before the usual check runs. */
+    var normalizePhone = function (raw) {
+      var s = String(raw == null ? '' : raw);
+      s = s.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (d) {
+        var c = d.charCodeAt(0);
+        return String.fromCharCode(c >= 0x06F0 ? c - 0x06F0 + 48 : c - 0x0660 + 48);
+      });
+      s = s.replace(/[^0-9+]/g, '');
+      s = s.replace(/^(?:\+|00)?20/, '');
+      if (/^1[0125][0-9]{8}$/.test(s)) s = '0' + s;
+      return s.replace(/[^0-9]/g, '');
+    };
     var EG = /^01[0125][0-9]{8}$/;
     function setErr(id, msg) {
       var input = document.getElementById(id);
@@ -107,7 +121,7 @@
       var name = (document.getElementById('bk-name').value || '').trim();
       var area = (document.getElementById('bk-area').value || '').trim();
       var phoneRaw = (document.getElementById('bk-phone').value || '').trim();
-      var phone = phoneRaw.replace(/[^0-9]/g, '');
+      var phone = normalizePhone(phoneRaw);
       var type = document.getElementById('bk-type').value || '';
       var day = (document.getElementById('bk-day').value || '').trim();
       var time = (document.getElementById('bk-time').value || '').trim();
@@ -189,7 +203,7 @@
         var name = (document.getElementById('pm-name').value || '').trim();
         var amountRaw = (document.getElementById('pm-amount').value || '').trim();
         var amount = parseFloat(amountRaw.replace(/[^0-9.]/g, ''));
-        var phone = (document.getElementById('pm-phone').value || '').replace(/[^0-9]/g, '');
+        var phone = normalizePhone(document.getElementById('pm-phone').value);
         var ok = true;
         if (!name) { payErr('pm-name', 'اكتب الاسم الكريم.'); ok = false; }
         if (!amountRaw) { payErr('pm-amount', 'اكتب المبلغ اللي حوّلته.'); ok = false; }
@@ -415,8 +429,8 @@
 (function () {
   var KEY = 'zanx-theme';
   var root = document.documentElement;
-  var btn = document.querySelector('[data-theme-toggle]');
-  if (!btn) { return; }
+  var btns = Array.prototype.slice.call(document.querySelectorAll('[data-theme-toggle]'));
+  if (!btns.length) { return; }
 
   function current() {
     return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
@@ -426,19 +440,23 @@
     var dark = theme === 'dark';
     if (dark) { root.setAttribute('data-theme', 'dark'); }
     else { root.removeAttribute('data-theme'); }
-    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
-    btn.setAttribute('aria-label', dark ? 'الوضع النهاري' : 'الوضع الليلي');
-    btn.setAttribute('title', dark ? 'الوضع النهاري' : 'الوضع الليلي');
-    var lbl = btn.querySelector('.menu__theme-label');
-    if (lbl) { lbl.textContent = dark ? 'الوضع النهاري' : 'الوضع الليلي'; }
+    btns.forEach(function (btn) {
+      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      btn.setAttribute('aria-label', dark ? 'الوضع النهاري' : 'الوضع الليلي');
+      btn.setAttribute('title', dark ? 'الوضع النهاري' : 'الوضع الليلي');
+      var lbl = btn.querySelector('.menu__theme-label');
+      if (lbl) { lbl.textContent = dark ? 'الوضع النهاري' : 'الوضع الليلي'; }
+    });
   }
 
   paint(current());
 
-  btn.addEventListener('click', function () {
-    var next = current() === 'dark' ? 'light' : 'dark';
-    paint(next);
-    try { localStorage.setItem(KEY, next); } catch (e) {}
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      paint(next);
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+    });
   });
 
   /* two open tabs of the site stay in step */
