@@ -1029,3 +1029,45 @@ html[data-theme="dark"] {
 @media (max-width: 480px) {
   .field__row .field__ph { font-size: 0.8rem; }
 }
+
+/* Footer link groups on phones: the two link columns fold down to their
+   heading so the footer stays short. Contact and the bottom line never fold.
+   From 900px up nothing changes: the toggle is inert and every link shows. */
+.footer__toggle {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.footer__toggle:focus-visible { outline: 2px solid var(--brass-soft); outline-offset: 4px; }
+.footer__toggle::after {
+  content: "";
+  inline-size: 0.42rem;
+  block-size: 0.42rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translate(-1px, -1px);
+  transition: transform 0.25s var(--ease);
+}
+.footer__toggle[aria-expanded="true"]::after { transform: rotate(-135deg) translate(-1px, -1px); }
+@media (max-width: 899px) {
+  .footer__top { row-gap: 1.25rem; }
+  .site-footer .footer__bottom {
+    flex-direction: row; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 0.75rem;
+  }
+  .site-footer .footer__social { margin-block-start: 0; }
+  .site-footer .footer__social .social-btn { inline-size: 40px; block-size: 40px; }
+  .footer__col h4.footer__toggle-host { margin-block-end: 0; }
+  .footer__toggle { min-block-size: 44px; }
+  .footer__col.is-collapsed > :not(h4) { display: none; }
+}
+@media (min-width: 900px) {
+  .footer__toggle { cursor: default; }
+  .footer__toggle::after { display: none; }
+}
