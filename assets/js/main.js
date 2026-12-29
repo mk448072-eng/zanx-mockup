@@ -86,6 +86,13 @@
       var h12 = h % 12; if (h12 === 0) h12 = 12;
       return toAr(h12) + ':' + (mi < 10 ? '0' : '') + toAr(mi) + ' ' + suffix;
     }
+    /* the form has novalidate, so a min attribute alone would not stop a past
+       date from going through; compare with the visitor's own local today */
+    function todayISO() {
+      var n = new Date();
+      var p = function (x) { return (x < 10 ? '0' : '') + x; };
+      return n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate());
+    }
     var dayInput = document.getElementById('bk-day');
     var timeInput = document.getElementById('bk-time');
     if (dayInput) {
@@ -107,7 +114,9 @@
       var ok = true;
       if (!name) { setErr('bk-name', 'اكتب الاسم الكريم.'); ok = false; }
       if (!day) { setErr('bk-day', 'اختار يوم الزيارة.'); ok = false; }
+      else if (day < todayISO()) { setErr('bk-day', 'اليوم ده عدّى. اختار يوم من النهارده أو بعده.'); ok = false; }
       else if (!time) { setErr('bk-day', 'اختار وقت الزيارة.'); ok = false; }
+      else { setErr('bk-day', ''); }
       if (!phone) { setErr('bk-phone', 'اكتب رقم الموبايل.'); ok = false; }
       else if (!EG.test(phone)) { setErr('bk-phone', 'رقم الموبايل مش صحيح. اكتب 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.'); ok = false; }
       if (!ok) {
@@ -526,6 +535,7 @@
   var last = 0;
   var inView = false;
   var idle = 0;
+  var touched = false;   /* only a real touch, drag, hover or focus starts the wait */
   /* the offset is kept here rather than read back from the element: engines
      round scrollLeft to whole pixels, so at 22 px a second a fresh read would
      lose the fraction every frame and the row would never move at all */
@@ -578,21 +588,25 @@
     clearTimeout(idle);
     stop();
   }
+  function pauseByUser() {
+    touched = true;
+    pause();
+  }
   function resumeSoon() {
     clearTimeout(idle);
     idle = setTimeout(start, RESUME_AFTER);
   }
 
-  rail.addEventListener('pointerenter', pause);
+  rail.addEventListener('pointerenter', pauseByUser);
   rail.addEventListener('pointerleave', resumeSoon);
-  rail.addEventListener('pointerdown', pause);
+  rail.addEventListener('pointerdown', pauseByUser);
   rail.addEventListener('pointerup', resumeSoon);
   rail.addEventListener('pointercancel', resumeSoon);
-  rail.addEventListener('touchstart', pause, { passive: true });
+  rail.addEventListener('touchstart', pauseByUser, { passive: true });
   rail.addEventListener('touchend', resumeSoon, { passive: true });
-  rail.addEventListener('focusin', pause);
+  rail.addEventListener('focusin', pauseByUser);
   rail.addEventListener('focusout', resumeSoon);
-  rail.addEventListener('wheel', function () { pause(); resumeSoon(); }, { passive: true });
+  rail.addEventListener('wheel', function () { pauseByUser(); resumeSoon(); }, { passive: true });
   rail.addEventListener('scroll', function () { if (!running) { pos = rail.scrollLeft; } }, { passive: true });
 
   document.addEventListener('visibilitychange', function () {
@@ -610,10 +624,90 @@
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) {
       inView = entries[0].isIntersecting;
-      if (inView) { resumeSoon(); } else { pause(); }
+      /* first sight of the section starts the drift at once; the three second
+         wait only applies after the visitor has touched, dragged or hovered it */
+      if (inView) { if (touched) { resumeSoon(); } else { start(); } } else { pause(); }
     }, { threshold: 0.15 }).observe(rail);
   } else {
     inView = true;
-    resumeSoon();
+    start();
   }
+})();
+
+/* Footer: on phones the two link columns fold down to their heading so the
+   footer stays short. Contact stays open, and from 900px up nothing changes:
+   the toggle is inert and every link is shown. Without this script the links
+   simply stay visible. */
+(function () {
+  var footer = document.querySelector('.site-footer');
+  if (!footer) { return; }
+  var mq = window.matchMedia ? window.matchMedia('(max-width: 899px)') : null;
+  if (!mq) { return; }
+
+  var social = footer.querySelector('.footer__social');
+  var socialHome = social ? social.parentNode : null;
+  var bottomRow = footer.querySelector('.footer__bottom');
+
+  var cols = Array.prototype.slice.call(footer.querySelectorAll('.footer__col'));
+  var groups = cols.filter(function (col) {
+    return col.querySelector('h4') && !col.querySelector('address');
+  });
+  if (!groups.length) { return; }
+
+  var items = [];
+
+  function setOpen(item, open) {
+    item.btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    item.col.classList.toggle('is-collapsed', !open);
+  }
+
+  groups.forEach(function (col, i) {
+    var h4 = col.querySelector('h4');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'footer__toggle';
+    if (!col.id) { col.id = 'footer-group-' + (i + 1); }
+    while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+    h4.appendChild(btn);
+    h4.classList.add('footer__toggle-host');
+    btn.setAttribute('aria-controls', col.id);
+    var item = { col: col, btn: btn };
+    items.push(item);
+    btn.addEventListener('click', function () {
+      if (!mq.matches) { return; }
+      setOpen(item, btn.getAttribute('aria-expanded') !== 'true');
+    });
+  });
+
+  function apply() {
+    /* the Facebook icon drops to the bottom line on phones, and returns to the
+       brand block from 900px up */
+    if (social && socialHome && bottomRow) {
+      if (mq.matches) {
+        if (social.parentNode !== bottomRow) { bottomRow.appendChild(social); }
+      } else if (social.parentNode !== socialHome) {
+        socialHome.appendChild(social);
+      }
+    }
+    items.forEach(function (item) {
+      if (mq.matches) {
+        item.btn.disabled = false;
+        setOpen(item, item.btn.getAttribute('aria-expanded') === 'true');
+      } else {
+        item.btn.removeAttribute('aria-expanded');
+        item.btn.disabled = true;
+        item.col.classList.remove('is-collapsed');
+      }
+    });
+  }
+
+  apply();
+  if (mq.addEventListener) { mq.addEventListener('change', apply); }
+  else if (mq.addListener) { mq.addListener(apply); }
+})();
+
+/* The skip link should land focus inside the page, not only scroll to it. */
+(function () {
+  var main = document.getElementById('main');
+  if (main && !main.hasAttribute('tabindex')) { main.setAttribute('tabindex', '-1'); }
 })();
