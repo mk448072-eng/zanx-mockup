@@ -466,3 +466,154 @@
   window.addEventListener('resize', sync);
   sync();
 })();
+
+/* Workshop rail — slow auto-scroll that never fights the visitor.
+   The row drifts on its own at a walking pace. It stops the moment the visitor
+   touches, drags, hovers or focuses it, and starts again after a short quiet
+   spell. It also stops when the section is off screen, when the tab is hidden,
+   and when the visitor asked the system for reduced motion. The list gets one
+   hidden copy of itself so the loop wraps with no visible jump. */
+(function () {
+  var rail = document.getElementById('workshop-rail');
+  if (!rail) { return; }
+
+  var SPEED = 50;            // px per second
+  var RESUME_AFTER = 3000;   // ms of quiet before it starts again
+  var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  if (reduce && reduce.matches) { return; }
+  if (rail.scrollWidth <= rail.clientWidth + 4) { return; }   // nothing to scroll
+
+  var cards = Array.prototype.slice.call(rail.children);
+  if (!cards.length) { return; }
+
+  /* one copy of the set, hidden from assistive tech, so the wrap is seamless */
+  for (var i = 0; i < cards.length; i++) {
+    var copy = cards[i].cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    rail.appendChild(copy);
+  }
+
+  /* which way scrollLeft grows as the row advances. In right-to-left rows
+     chrome and firefox count down from zero and safari counts up, so ask the
+     engine instead of assuming. The probe runs with smooth scrolling and
+     snapping off, then puts both back, so it leaves nothing behind. */
+  var startPos = rail.scrollLeft;
+  var sign = 1;
+  if (getComputedStyle(rail).direction === 'rtl') {
+    rail.style.scrollBehavior = 'auto';
+    rail.style.scrollSnapType = 'none';
+    rail.scrollLeft = 1;
+    var canUp = rail.scrollLeft > 0;
+    rail.scrollLeft = -1;
+    var canDown = rail.scrollLeft < 0;
+    rail.scrollLeft = startPos;
+    rail.style.scrollBehavior = '';
+    rail.style.scrollSnapType = '';
+    sign = canDown ? -1 : (canUp ? 1 : 1);
+  }
+
+  var setWidth = 0;
+  function measure() {
+    var first = rail.children[0];
+    var second = rail.children[cards.length];
+    if (!first || !second) { return; }
+    setWidth = Math.abs(second.getBoundingClientRect().left - first.getBoundingClientRect().left);
+  }
+  measure();
+
+  var running = false;
+  var raf = 0;
+  var last = 0;
+  var inView = false;
+  var idle = 0;
+  /* the offset is kept here rather than read back from the element: engines
+     round scrollLeft to whole pixels, so at 22 px a second a fresh read would
+     lose the fraction every frame and the row would never move at all */
+  var pos = 0;
+
+  function step(now) {
+    if (!running) { return; }
+    var dt = Math.min(64, now - last) / 1000;
+    last = now;
+    pos += sign * SPEED * dt;
+    if (setWidth > 0 && Math.abs(pos) >= setWidth) { pos -= sign * setWidth; }
+    /* scrollLeft only takes whole pixels, so the row gets the whole part and the
+       leftover fraction goes on a transform: the eye sees continuous movement */
+    var whole = pos < 0 ? Math.ceil(pos) : Math.floor(pos);
+    rail.scrollLeft = whole;
+    rail.style.transform = 'translate3d(' + (-(pos - whole)).toFixed(3) + 'px,0,0)';
+    raf = requestAnimationFrame(step);
+  }
+
+  function start() {
+    if (running || !inView || document.hidden) { return; }
+    if (reduce && reduce.matches) { return; }
+    if (!setWidth) { measure(); }
+    rail.style.scrollSnapType = 'none';
+    rail.style.scrollBehavior = 'auto';
+    pos = rail.scrollLeft;
+    running = true;
+    last = performance.now();
+    raf = requestAnimationFrame(step);
+  }
+
+  function restoreStyles() {
+    rail.style.scrollSnapType = '';
+    rail.style.scrollBehavior = '';
+  }
+
+  function stop() {
+    if (!running) { return; }
+    running = false;
+    cancelAnimationFrame(raf);
+    rail.scrollLeft = Math.round(pos);
+    rail.style.transform = '';
+    /* handing snapping back while the row is in the middle of a card makes the
+       browser jump it to the nearest card, which is visible. Put the styles
+       back only once the section is off screen, where the jump cannot be seen. */
+    if (!inView || document.hidden) { restoreStyles(); }
+  }
+
+  function pause() {
+    clearTimeout(idle);
+    stop();
+  }
+  function resumeSoon() {
+    clearTimeout(idle);
+    idle = setTimeout(start, RESUME_AFTER);
+  }
+
+  rail.addEventListener('pointerenter', pause);
+  rail.addEventListener('pointerleave', resumeSoon);
+  rail.addEventListener('pointerdown', pause);
+  rail.addEventListener('pointerup', resumeSoon);
+  rail.addEventListener('pointercancel', resumeSoon);
+  rail.addEventListener('touchstart', pause, { passive: true });
+  rail.addEventListener('touchend', resumeSoon, { passive: true });
+  rail.addEventListener('focusin', pause);
+  rail.addEventListener('focusout', resumeSoon);
+  rail.addEventListener('wheel', function () { pause(); resumeSoon(); }, { passive: true });
+  rail.addEventListener('scroll', function () { if (!running) { pos = rail.scrollLeft; } }, { passive: true });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { pause(); } else if (inView) { resumeSoon(); }
+  });
+
+  if (reduce && reduce.addEventListener) {
+    reduce.addEventListener('change', function () {
+      if (reduce.matches) { pause(); restoreStyles(); } else { resumeSoon(); }
+    });
+  }
+
+  window.addEventListener('resize', function () { measure(); }, { passive: true });
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      inView = entries[0].isIntersecting;
+      if (inView) { resumeSoon(); } else { pause(); }
+    }, { threshold: 0.15 }).observe(rail);
+  } else {
+    inView = true;
+    resumeSoon();
+  }
+})();
