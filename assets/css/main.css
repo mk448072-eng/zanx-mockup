@@ -1071,3 +1071,28 @@ html[data-theme="dark"] {
   .footer__toggle { cursor: default; }
   .footer__toggle::after { display: none; }
 }
+
+/* FAQ: each question folds its answer away until it is asked for. The plus
+   turns into a minus while the answer is open. Without the script every
+   answer simply stays visible. */
+.faq__toggle {
+  all: unset;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  inline-size: 100%;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.faq__toggle:focus-visible { outline: 2px solid var(--brass-soft); outline-offset: 4px; }
+.faq__toggle::after {
+  content: "+";
+  flex: 0 0 auto;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--brass-text);
+}
+.faq__toggle[aria-expanded="true"]::after { content: "\2212"; }
+.faq__item.is-collapsed > p { display: none; }
