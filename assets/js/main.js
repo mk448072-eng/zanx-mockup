@@ -51,23 +51,27 @@
     if (e.key === 'Escape') setMenu(false);
   });
 
+  /* Used by both forms on every page, so it lives outside the booking
+     form block below: the deposit form is on all pages, the booking form
+     is only on the visit page. */
+  /* Accept a mobile number typed in any common form: +20 114 155 5044,
+     0020..., Arabic-Indic digits, spaces and dashes. Normalised to 01xxxxxxxxx
+     before the usual check runs. */
+  var normalizePhone = function (raw) {
+    var s = String(raw == null ? '' : raw);
+    s = s.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (d) {
+      var c = d.charCodeAt(0);
+      return String.fromCharCode(c >= 0x06F0 ? c - 0x06F0 + 48 : c - 0x0660 + 48);
+    });
+    s = s.replace(/[^0-9+]/g, '');
+    s = s.replace(/^(?:\+|00)?20/, '');
+    if (/^1[0125][0-9]{8}$/.test(s)) s = '0' + s;
+    return s.replace(/[^0-9]/g, '');
+  };
+
   /* booking form: builds a WhatsApp message, nothing goes to a server */
   var form = document.getElementById('book-form');
   if (form) {
-    /* Accept a mobile number typed in any common form: +20 114 155 5044,
-       0020..., Arabic-Indic digits, spaces and dashes. Normalised to 01xxxxxxxxx
-       before the usual check runs. */
-    var normalizePhone = function (raw) {
-      var s = String(raw == null ? '' : raw);
-      s = s.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (d) {
-        var c = d.charCodeAt(0);
-        return String.fromCharCode(c >= 0x06F0 ? c - 0x06F0 + 48 : c - 0x0660 + 48);
-      });
-      s = s.replace(/[^0-9+]/g, '');
-      s = s.replace(/^(?:\+|00)?20/, '');
-      if (/^1[0125][0-9]{8}$/.test(s)) s = '0' + s;
-      return s.replace(/[^0-9]/g, '');
-    };
     var EG = /^01[0125][0-9]{8}$/;
     function setErr(id, msg) {
       var input = document.getElementById(id);
