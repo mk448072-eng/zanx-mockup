@@ -715,3 +715,29 @@
   var main = document.getElementById('main');
   if (main && !main.hasAttribute('tabindex')) { main.setAttribute('tabindex', '-1'); }
 })();
+
+/* FAQ: each question folds its answer away until it is asked for. */
+(function () {
+  var items = document.querySelectorAll('.faq__item');
+  if (!items.length) { return; }
+  Array.prototype.forEach.call(items, function (item, i) {
+    var h3 = item.querySelector('h3');
+    var p = item.querySelector('p');
+    if (!h3 || !p) { return; }
+    if (!p.id) { p.id = 'faq-answer-' + (i + 1); }
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'faq__toggle';
+    while (h3.firstChild) { btn.appendChild(h3.firstChild); }
+    h3.appendChild(btn);
+    btn.setAttribute('aria-controls', p.id);
+    function set(open) {
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      item.classList.toggle('is-collapsed', !open);
+    }
+    set(false);
+    btn.addEventListener('click', function () {
+      set(btn.getAttribute('aria-expanded') !== 'true');
+    });
+  });
+})();
