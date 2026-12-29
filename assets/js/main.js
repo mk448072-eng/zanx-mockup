@@ -429,6 +429,8 @@
     btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
     btn.setAttribute('aria-label', dark ? 'الوضع النهاري' : 'الوضع الليلي');
     btn.setAttribute('title', dark ? 'الوضع النهاري' : 'الوضع الليلي');
+    var lbl = btn.querySelector('.menu__theme-label');
+    if (lbl) { lbl.textContent = dark ? 'الوضع النهاري' : 'الوضع الليلي'; }
   }
 
   paint(current());

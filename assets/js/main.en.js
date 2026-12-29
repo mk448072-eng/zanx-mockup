@@ -433,6 +433,8 @@
     btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
     btn.setAttribute('aria-label', dark ? 'Light mode' : 'Dark mode');
     btn.setAttribute('title', dark ? 'Light mode' : 'Dark mode');
+    var lbl = btn.querySelector('.menu__theme-label');
+    if (lbl) { lbl.textContent = dark ? 'Light mode' : 'Dark mode'; }
   }
 
   paint(current());
