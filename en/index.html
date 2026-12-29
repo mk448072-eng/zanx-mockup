@@ -36,6 +36,35 @@
 <link rel="stylesheet" href="../assets/css/materials.css">
 <link rel="stylesheet" href="../assets/css/lang.css">
 <link rel="stylesheet" href="../assets/css/en.css">
+<style id="pieces-rail-css">
+/* ==========================================================================
+   Selected pieces — its own horizontal slider. Every rule below is scoped to
+   #pieces-rail, so no other section and no other page is touched.
+   ========================================================================== */
+.piece-grid--rail {
+  --pgap: clamp(0.9rem, 1.8vw, 1.6rem);
+  display: flex;
+  gap: var(--pgap);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.piece-grid--rail::-webkit-scrollbar { display: none; }
+.piece-grid--rail > .piece {
+  flex: 0 0 calc((100% - 3 * var(--pgap)) / 4);
+  scroll-snap-align: start;
+}
+@media (max-width: 1080px) {
+  .piece-grid--rail > .piece { flex-basis: calc((100% - var(--pgap)) / 2); }
+}
+@media (max-width: 720px) {
+  .piece-grid--rail { --pgap: 1rem; }
+}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -337,9 +366,9 @@
   </section>
 
   <!-- ============================ SELECTED PIECES ============================
-       PLACEHOLDER TILES — image + name only, on purpose.
-       The product card spec and the product detail page are on hold until
-       the client's own spec arrives. Swap each <a class="piece"> for his card. -->
+       The client's own pictures, plus the four pieces that have their own page.
+       The four keep their names and their links; the rest are picture + name
+       only until the product detail page is specced. -->
   <section class="section pieces">
     <div class="container">
       <div class="section-head" data-reveal>
@@ -348,25 +377,80 @@
           <h2>Selected work</h2>
           <p class="lede">A look at current work from the workshop and the showroom.</p>
         </div>
+        <div class="workshop-nav pieces-nav">
+          <button type="button" data-pieces-prev aria-label="Previous">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button type="button" data-pieces-next aria-label="Next">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+        </div>
       </div>
 
-      <div class="piece-grid">
+      <div class="piece-grid piece-grid--rail" id="pieces-rail">
         <a class="piece" href="/en/piece-dressing" data-reveal>
           <span class="piece__media"><img src="../assets/img/piece-dressing-720.webp" srcset="../assets/img/piece-dressing-360.webp 360w, ../assets/img/piece-dressing-720.webp 720w" sizes="(min-width: 1000px) 700px, (min-width: 700px) 345px, 90vw" width="900" height="1125" loading="lazy" alt="Dressing table with a lit mirror"></span>
-          <span class="piece__name">Dressing table with a lit mirror</span>
         </a>
         <a class="piece" href="/en/piece-wardrobe" data-reveal style="--d:80ms">
           <span class="piece__media"><img src="../assets/img/piece-wardrobe-720.webp" srcset="../assets/img/piece-wardrobe-360.webp 360w, ../assets/img/piece-wardrobe-720.webp 720w" sizes="(min-width: 1000px) 700px, (min-width: 700px) 345px, 90vw" width="900" height="1125" loading="lazy" alt="Wardrobe with mirrored doors"></span>
-          <span class="piece__name">Wardrobe with mirrored doors</span>
         </a>
         <a class="piece" href="/en/piece-single-bed" data-reveal style="--d:160ms">
           <span class="piece__media"><img src="../assets/img/piece-single-bed-720.webp" srcset="../assets/img/piece-single-bed-360.webp 360w, ../assets/img/piece-single-bed-720.webp 720w" sizes="(min-width: 1000px) 700px, (min-width: 700px) 345px, 90vw" width="900" height="1125" loading="lazy" alt="Single bed with drawers"></span>
-          <span class="piece__name">Single bed with drawers</span>
         </a>
         <a class="piece" href="/en/piece-chest" data-reveal style="--d:240ms">
           <span class="piece__media"><img src="../assets/img/piece-chest-720.webp" srcset="../assets/img/piece-chest-360.webp 360w, ../assets/img/piece-chest-720.webp 720w" sizes="(min-width: 1000px) 700px, (min-width: 700px) 345px, 90vw" width="900" height="1125" loading="lazy" alt="Three-drawer bedside chest"></span>
-          <span class="piece__name">Three-drawer bedside chest</span>
         </a>
+        <div class="piece">
+          <span class="piece__media"><img src="../assets/img/piece-01-760.webp" srcset="../assets/img/piece-01-380.webp 380w, ../assets/img/piece-01-760.webp 760w" sizes="(min-width: 1080px) 311px, 45vw" width="760" height="760" loading="lazy" decoding="async" alt="Angled shelves"></span>
+        </div>
+        <div class="piece">
+          <span class="piece__media"><img src="../assets/img/piece-02-760.webp" srcset="../assets/img/piece-02-380.webp 380w, ../assets/img/piece-02-760.webp 760w" sizes="(min-width: 1080px) 311px, 45vw" width="760" height="760" loading="lazy" decoding="async" alt="Chest &amp; mirror"></span>
+        </div>
+        <div class="piece">
+          <span class="piece__media"><img src="../assets/img/piece-03-760.webp" srcset="../assets/img/piece-03-380.webp 380w, ../assets/img/piece-03-760.webp 760w" sizes="(min-width: 1080px) 311px, 45vw" width="760" height="760" loading="lazy" decoding="async" alt="Cane cabinet"></span>
+        </div>
+        <div class="piece">
+          <span class="piece__media"><img src="../assets/img/piece-04-760.webp" srcset="../assets/img/piece-04-380.webp 380w, ../assets/img/piece-04-760.webp 760w" sizes="(min-width: 1080px) 311px, 45vw" width="760" height="506" loading="lazy" decoding="async" alt="Grey TV unit"></span>
+        </div>
+        <div class="piece">
+          <span class="piece__media"><img src="../assets/img/piece-05-760.webp" srcset="../assets/img/piece-05-380.webp 380w, ../assets/img/piece-05-760.webp 760w" sizes="(min-width: 1080px) 311px, 45vw" width="760" height="517" loading="lazy" decoding="async" alt="White TV unit"></span>
+        </div>
+        <div class="piece">
+          <span class="piece__media"><img src="../assets/img/piece-06-760.webp" srcset="../assets/img/piece-06-380.webp 380w, ../assets/img/piece-06-760.webp 760w" sizes="(min-width: 1080px) 311px, 45vw" width="760" height="760" loading="lazy" decoding="async" alt="Leather chair"></span>
+        </div>
+        <div class="piece">
+          <span class="piece__media"><img src="../assets/img/piece-07-760.webp" srcset="../assets/img/piece-07-380.webp 380w, ../assets/img/piece-07-760.webp 760w" sizes="(min-width: 1080px) 311px, 45vw" width="760" height="807" loading="lazy" decoding="async" alt="Console &amp; mirror"></span>
+        </div>
+        <div class="piece">
+          <span class="piece__media"><img src="../assets/img/piece-08-760.webp" srcset="../assets/img/piece-08-380.webp 380w, ../assets/img/piece-08-760.webp 760w" sizes="(min-width: 1080px) 311px, 45vw" width="760" height="912" loading="lazy" decoding="async" alt="Beige display"></span>
+        </div>
+        <div class="piece">
+          <span class="piece__media"><img src="../assets/img/piece-09-760.webp" srcset="../assets/img/piece-09-380.webp 380w, ../assets/img/piece-09-760.webp 760w" sizes="(min-width: 1080px) 311px, 45vw" width="760" height="608" loading="lazy" decoding="async" alt="Brass display"></span>
+        </div>
+        <div class="piece">
+          <span class="piece__media"><img src="../assets/img/piece-10-760.webp" srcset="../assets/img/piece-10-380.webp 380w, ../assets/img/piece-10-760.webp 760w" sizes="(min-width: 1080px) 311px, 45vw" width="760" height="633" loading="lazy" decoding="async" alt="Classic console"></span>
+        </div>
+        <div class="piece">
+          <span class="piece__media"><img src="../assets/img/piece-11-760.webp" srcset="../assets/img/piece-11-380.webp 380w, ../assets/img/piece-11-760.webp 760w" sizes="(min-width: 1080px) 311px, 45vw" width="760" height="991" loading="lazy" decoding="async" alt="Fabric chair"></span>
+        </div>
+        <div class="piece">
+          <span class="piece__media"><img src="../assets/img/piece-12-760.webp" srcset="../assets/img/piece-12-380.webp 380w, ../assets/img/piece-12-760.webp 760w" sizes="(min-width: 1080px) 311px, 45vw" width="760" height="725" loading="lazy" decoding="async" alt="Coffee table"></span>
+        </div>
+        <div class="piece">
+          <span class="piece__media"><img src="../assets/img/piece-13-760.webp" srcset="../assets/img/piece-13-380.webp 380w, ../assets/img/piece-13-760.webp 760w" sizes="(min-width: 1080px) 311px, 45vw" width="760" height="574" loading="lazy" decoding="async" alt="Wood TV unit"></span>
+        </div>
+        <div class="piece">
+          <span class="piece__media"><img src="../assets/img/piece-14-760.webp" srcset="../assets/img/piece-14-380.webp 380w, ../assets/img/piece-14-760.webp 760w" sizes="(min-width: 1080px) 311px, 45vw" width="760" height="551" loading="lazy" decoding="async" alt="Marble table"></span>
+        </div>
+        <div class="piece">
+          <span class="piece__media"><img src="../assets/img/piece-15-760.webp" srcset="../assets/img/piece-15-380.webp 380w, ../assets/img/piece-15-760.webp 760w" sizes="(min-width: 1080px) 311px, 45vw" width="760" height="943" loading="lazy" decoding="async" alt="Cream console"></span>
+        </div>
+        <div class="piece">
+          <span class="piece__media"><img src="../assets/img/piece-16-760.webp" srcset="../assets/img/piece-16-380.webp 380w, ../assets/img/piece-16-760.webp 760w" sizes="(min-width: 1080px) 311px, 45vw" width="760" height="760" loading="lazy" decoding="async" alt="Round dining"></span>
+        </div>
+        <div class="piece">
+          <span class="piece__media"><img src="../assets/img/piece-17-760.webp" srcset="../assets/img/piece-17-380.webp 380w, ../assets/img/piece-17-760.webp 760w" sizes="(min-width: 1080px) 311px, 45vw" width="760" height="760" loading="lazy" decoding="async" alt="Wardrobe &amp; dressing"></span>
+        </div>
       </div>
 
       <div class="pieces__foot" data-reveal>
@@ -757,5 +841,177 @@
 </script>
 
 <script src="../assets/js/main.en.js" defer></script>
+<script id="pieces-rail-js">
+/* Selected pieces — its own slider, on purpose. It is scoped to #pieces-rail
+   and touches nothing else: the workshop strip keeps its own code untouched. */
+(function () {
+  var rail = document.getElementById('pieces-rail');
+  if (!rail) { return; }
+  var prev = document.querySelector('[data-pieces-prev]');
+  var next = document.querySelector('[data-pieces-next]');
+  var rtl = getComputedStyle(rail).direction === 'rtl';
+
+  var SPEED = 50;            /* px per second */
+  var RESUME_AFTER = 3000;   /* ms of quiet before it starts again */
+  var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+  function stepSize() {
+    var card = rail.firstElementChild;
+    if (!card) { return 300; }
+    var gap = parseFloat(getComputedStyle(rail).columnGap || '0') || 0;
+    return card.getBoundingClientRect().width + gap;
+  }
+  function sync() {
+    var max = rail.scrollWidth - rail.clientWidth;
+    var pos = Math.abs(rail.scrollLeft);
+    if (prev) { prev.disabled = pos <= 2; }
+    if (next) { next.disabled = pos >= max - 2; }
+  }
+  function go(dir) {
+    /* the row may be drifting on its own: stop it first, or its next frame
+       would overwrite the scroll the arrow just asked for */
+    pauseByUser();
+    resumeSoon();
+    rail.scrollBy({ left: stepSize() * 2 * dir * (rtl ? -1 : 1), behavior: 'smooth' });
+  }
+  if (prev) { prev.addEventListener('click', function () { go(-1); }); }
+  if (next) { next.addEventListener('click', function () { go(1); }); }
+  rail.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync);
+  sync();
+
+  /* Slow drift, the same walking pace as the workshop strip. It stops the
+     moment the visitor touches, drags, hovers or focuses it, starts again
+     after a quiet spell, stops when the section is off screen or the tab is
+     hidden, and never runs at all for someone who asked for reduced motion.
+     One hidden copy of the row makes the wrap seamless. */
+  if (reduce && reduce.matches) { return; }
+  if (rail.scrollWidth <= rail.clientWidth + 4) { return; }
+
+  var cards = Array.prototype.slice.call(rail.children);
+  if (!cards.length) { return; }
+
+  for (var i = 0; i < cards.length; i++) {
+    var copy = cards[i].cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    copy.setAttribute('tabindex', '-1');
+    copy.removeAttribute('data-reveal');
+    copy.classList.add('is-in');
+    copy.removeAttribute('style');
+    rail.appendChild(copy);
+  }
+
+  /* which way scrollLeft grows as the row advances. In right-to-left rows
+     chrome and firefox count down from zero and safari counts up, so ask the
+     engine instead of assuming. The probe leaves nothing behind. */
+  var startPos = rail.scrollLeft;
+  var sign = 1;
+  if (getComputedStyle(rail).direction === 'rtl') {
+    rail.style.scrollBehavior = 'auto';
+    rail.style.scrollSnapType = 'none';
+    rail.scrollLeft = 1;
+    var canUp = rail.scrollLeft > 0;
+    rail.scrollLeft = -1;
+    var canDown = rail.scrollLeft < 0;
+    rail.scrollLeft = startPos;
+    rail.style.scrollBehavior = '';
+    rail.style.scrollSnapType = '';
+    sign = canDown ? -1 : (canUp ? 1 : 1);
+  }
+
+  var setWidth = 0;
+  function measure() {
+    var first = rail.children[0];
+    var second = rail.children[cards.length];
+    if (!first || !second) { return; }
+    setWidth = Math.abs(second.getBoundingClientRect().left - first.getBoundingClientRect().left);
+  }
+  measure();
+
+  var running = false;
+  var raf = 0;
+  var last = 0;
+  var inView = false;
+  var idle = 0;
+  var touched = false;
+  var pos = 0;
+
+  function frame(now) {
+    if (!running) { return; }
+    var dt = Math.min(64, now - last) / 1000;
+    last = now;
+    pos += sign * SPEED * dt;
+    if (setWidth > 0 && Math.abs(pos) >= setWidth) { pos -= sign * setWidth; }
+    var whole = pos < 0 ? Math.ceil(pos) : Math.floor(pos);
+    rail.scrollLeft = whole;
+    rail.style.transform = 'translate3d(' + (-(pos - whole)).toFixed(3) + 'px,0,0)';
+    raf = requestAnimationFrame(frame);
+  }
+
+  function start() {
+    if (running || !inView || document.hidden) { return; }
+    if (reduce && reduce.matches) { return; }
+    if (!setWidth) { measure(); }
+    rail.style.scrollSnapType = 'none';
+    rail.style.scrollBehavior = 'auto';
+    pos = rail.scrollLeft;
+    running = true;
+    last = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+
+  function restoreStyles() {
+    rail.style.scrollSnapType = '';
+    rail.style.scrollBehavior = '';
+  }
+
+  function stop() {
+    if (!running) { return; }
+    running = false;
+    cancelAnimationFrame(raf);
+    rail.scrollLeft = Math.round(pos);
+    rail.style.transform = '';
+    if (!inView || document.hidden) { restoreStyles(); }
+  }
+
+  function pause() { clearTimeout(idle); stop(); }
+  function pauseByUser() { touched = true; pause(); }
+  function resumeSoon() { clearTimeout(idle); idle = setTimeout(start, RESUME_AFTER); }
+
+  rail.addEventListener('pointerenter', pauseByUser);
+  rail.addEventListener('pointerleave', resumeSoon);
+  rail.addEventListener('pointerdown', pauseByUser);
+  rail.addEventListener('pointerup', resumeSoon);
+  rail.addEventListener('pointercancel', resumeSoon);
+  rail.addEventListener('touchstart', pauseByUser, { passive: true });
+  rail.addEventListener('touchend', resumeSoon, { passive: true });
+  rail.addEventListener('focusin', pauseByUser);
+  rail.addEventListener('focusout', resumeSoon);
+  rail.addEventListener('wheel', function () { pauseByUser(); resumeSoon(); }, { passive: true });
+  rail.addEventListener('scroll', function () { if (!running) { pos = rail.scrollLeft; } }, { passive: true });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { pause(); } else if (inView) { resumeSoon(); }
+  });
+
+  if (reduce && reduce.addEventListener) {
+    reduce.addEventListener('change', function () {
+      if (reduce.matches) { pause(); restoreStyles(); } else { resumeSoon(); }
+    });
+  }
+
+  window.addEventListener('resize', function () { measure(); }, { passive: true });
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      inView = entries[0].isIntersecting;
+      if (inView) { if (touched) { resumeSoon(); } else { start(); } } else { pause(); }
+    }, { threshold: 0.15 }).observe(rail);
+  } else {
+    inView = true;
+    start();
+  }
+})();
+</script>
 </body>
 </html>
