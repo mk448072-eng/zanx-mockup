@@ -233,7 +233,7 @@
       var st = state.parts[p.id];
       lines.push('  - ' + st.qty + '× ' + p.name + ' (' + LRI + clean(st.size) + PDI + ' cm)' + (st.opening ? ' — opening type: ' + st.opening : '') + (st.color ? ' [' + st.color + ']' : ''));
     });
-    lines.push('• Production: ' + EXEC[state.exec]);
+    lines.push('• Construction type: ' + EXEC[state.exec]);
     var m = fabricMode();
     if (m === 'chair') lines.push('• Dining chair fabric colour: ' + COLORS[state.color][0]);
     else if (m === 'full') lines.push('• Main fabric: ' + FABRICS[state.fabric] + ' (' + COLORS[state.color][0] + ')');
