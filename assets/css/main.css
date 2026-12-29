@@ -550,6 +550,13 @@ button.menu__link {
   border-block-end: 1px solid var(--line-inverse); font: inherit; cursor: pointer;
   padding-inline: 0;
 }
+
+/* the theme toggle, now the menu's last row: icon + label, same sun/moon swap */
+.menu__theme { display: flex; align-items: center; gap: 0.6rem; }
+.menu__theme svg { display: block; flex: none; }
+.menu__theme svg.theme-toggle__sun { display: none; }
+html[data-theme="dark"] .menu__theme svg.theme-toggle__moon { display: none; }
+html[data-theme="dark"] .menu__theme svg.theme-toggle__sun { display: block; }
 .menu__foot {
   flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; align-items: center;
   padding-block: 1.15rem 1.6rem; border-block-start: 1px solid var(--line-inverse);
