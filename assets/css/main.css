@@ -206,6 +206,7 @@ p { margin: 0; }
   padding-inline-start: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
 }
 .hero__title { max-width: 15ch; }
+.hero__title { font-feature-settings: "mark" 1, "mkmk" 1; text-rendering: optimizeLegibility; }
 .hero__title em { font-style: normal; display: block; color: var(--brass); }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-block-start: 0.35rem; }
 .hero__note { display: flex; align-items: center; gap: 0.65rem; font-size: 0.83rem; color: var(--warm-grey); letter-spacing: 0.01em; }
@@ -383,6 +384,9 @@ p { margin: 0; }
   padding-block-start: 1.5rem; font-size: 0.8rem; color: rgba(250, 247, 242, 0.5);
 }
 .footer__bottom .latin { letter-spacing: 0.24em; font-size: 0.72rem; }
+/* the Z×C signature that opens the last line */
+.footer__sign { display: inline-flex; align-items: center; gap: 0.5rem; }
+.footer__sign .footer__mark { inline-size: 22px; block-size: 22px; flex: none; color: var(--brass); opacity: 0.9; }
 
 /* 10. Floating contact column */
 .floaters {
@@ -856,6 +860,13 @@ button.floater { border: 0; padding: 0; font: inherit; cursor: pointer; -webkit-
   transition: color 0.35s var(--ease), border-color 0.35s var(--ease), background 0.35s var(--ease);
 }
 .theme-toggle:hover { color: var(--brass); border-color: var(--brass); }
+/* The theme button sits in the header from 1080px up, and in the menu below it.
+   One button is visible at a time; both share the same stored choice. */
+.header-actions .theme-toggle[data-theme-toggle] { display: none; }
+@media (min-width: 1080px) {
+  .header-actions .theme-toggle[data-theme-toggle] { display: inline-flex; }
+  .menu__theme { display: none; }
+}
 .theme-toggle:focus-visible { outline: 1px solid var(--brass); outline-offset: 3px; }
 .theme-toggle svg { display: block; }
 .theme-toggle svg.theme-toggle__sun { display: none; }
