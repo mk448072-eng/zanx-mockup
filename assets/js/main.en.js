@@ -133,7 +133,7 @@
         'Name: ' + name,
         'Area: ' + (area || '-'),
         'Mobile: ' + phone,
-        'Construction type: ' + type,
+        'Request type: ' + type,
         'Preferred day: ' + (day ? enDate(day) + (time ? ', ' + enTime(time) : '') : '-')
       ];
       window.open('https://wa.me/201141555044?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
