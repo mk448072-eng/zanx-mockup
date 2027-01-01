@@ -1,0 +1,49 @@
+/* ZAN X CORNER — living-room product gallery (section pages) */
+.gal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.75rem) clamp(1.2rem, 2.5vw, 2.2rem); }
+@media (max-width: 900px) { .gal-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.gal-card { display: grid; gap: .75rem; }
+.gal-stage { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--sand); }
+.gal-big { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; transition: opacity .35s var(--ease); }
+.gal-stage.is-swapping .gal-big { opacity: .25; }
+.gal-zoom {
+  position: absolute; inset-block-start: 12px; inset-inline-end: 12px;
+  inline-size: 42px; block-size: 42px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; cursor: pointer;
+  background: rgba(250,247,242,.92); color: var(--ink);
+  box-shadow: 0 2px 10px rgba(0,0,0,.16);
+  transition: background .25s var(--ease), transform .25s var(--ease);
+}
+.gal-zoom:hover { background: #fff; transform: scale(1.06); }
+.gal-thumbs { display: flex; gap: .5rem; overflow-x: auto; padding-block-end: 2px; scrollbar-width: none; }
+.gal-thumbs::-webkit-scrollbar { display: none; }
+.gal-thumb {
+  flex: 0 0 auto; inline-size: 74px; block-size: 56px; padding: 0; border: 0;
+  background: var(--sand); overflow: hidden; cursor: pointer; opacity: .62;
+  outline: 1px solid transparent; outline-offset: 2px;
+  transition: opacity .25s var(--ease), outline-color .25s var(--ease);
+}
+.gal-thumb img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+.gal-thumb:hover { opacity: .9; }
+.gal-thumb.is-active { opacity: 1; outline-color: var(--brass); }
+.gal-thumb:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+
+/* fullscreen viewer */
+.gal-lb { position: fixed; inset: 0; z-index: 200; display: none; background: rgba(18,17,15,.975); }
+.gal-lb.is-open { display: grid; grid-template-rows: auto 1fr; }
+.gal-lb__bar { display: flex; align-items: center; justify-content: space-between; padding: .9rem 1rem; color: #f4efe6; }
+.gal-lb__count { font-size: .85rem; letter-spacing: .12em; }
+.gal-lb__close { inline-size: 42px; block-size: 42px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(250,247,242,.14); color: #f4efe6; cursor: pointer; }
+.gal-lb__close:hover { background: rgba(250,247,242,.26); }
+.gal-lb__stage { position: relative; display: grid; place-items: center; overflow: hidden; touch-action: pan-y; }
+.gal-lb__img { max-inline-size: 94vw; max-block-size: 84vh; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.gal-lb__nav { position: absolute; inset-block-start: 50%; transform: translateY(-50%); inline-size: 46px; block-size: 46px; display: none; place-items: center; border: 0; border-radius: 50%; background: rgba(250,247,242,.16); color: #fff; cursor: pointer; }
+.gal-lb__nav:hover { background: rgba(250,247,242,.3); }
+.gal-lb__nav[disabled] { opacity: .25; cursor: default; }
+.gal-lb__nav--prev { inset-inline-start: 14px; }
+html[dir="rtl"] .gal-lb__nav svg { transform: scaleX(-1); }
+.gal-lb__nav--next { inset-inline-end: 14px; }
+@media (min-width: 900px) { .gal-lb__nav { display: grid; } }
+.gal-lb__dots { position: absolute; inset-block-end: 14px; display: flex; gap: .4rem; }
+.gal-lb__dot { inline-size: 7px; block-size: 7px; border-radius: 50%; background: rgba(255,255,255,.35); border: 0; padding: 0; }
+.gal-lb__dot.is-active { background: #fff; }
