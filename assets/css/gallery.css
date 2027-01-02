@@ -47,3 +47,13 @@ html[dir="rtl"] .gal-lb__nav svg { transform: scaleX(-1); }
 .gal-lb__dots { position: absolute; inset-block-end: 14px; display: flex; gap: .4rem; }
 .gal-lb__dot { inline-size: 7px; block-size: 7px; border-radius: 50%; background: rgba(255,255,255,.35); border: 0; padding: 0; }
 .gal-lb__dot.is-active { background: #fff; }
+
+/* floating contact buttons: hidden while the fullscreen viewer is open */
+body.gal-lb-open .floaters { visibility: hidden; pointer-events: none; }
+
+/* floating contact buttons: slide away on scroll down, back on scroll up */
+.floaters { transition: opacity .25s var(--ease), transform .25s var(--ease), visibility .25s; }
+body.floaters-away .floaters {
+  opacity: 0; transform: translateY(calc(100% + 2rem));
+  visibility: hidden; pointer-events: none;
+}
