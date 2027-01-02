@@ -29,12 +29,14 @@
     lastFocus = document.activeElement;
     lb.classList.add('is-open');
     document.body.style.overflow = 'hidden';
+    document.body.classList.add('gal-lb-open');
     render();
     document.getElementById('gal-close').focus();
   }
   function close() {
     lb.classList.remove('is-open');
     document.body.style.overflow = '';
+    document.body.classList.remove('gal-lb-open');
     lbImg.src = '';
     if (lastFocus) { lastFocus.focus(); }
   }
@@ -97,4 +99,19 @@
     var rtl = getComputedStyle(document.documentElement).direction === 'rtl';
     go((dx > 0 ? -1 : 1) * (rtl ? -1 : 1));
   });
+
+  /* floating contact buttons: hide while scrolling down, show on scroll up */
+  var lastY = window.pageYOffset || 0, away = false;
+  function setAway(v) {
+    if (v === away) { return; }
+    away = v;
+    document.body.classList.toggle('floaters-away', v);
+  }
+  window.addEventListener('scroll', function () {
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var d = y - lastY;
+    if (y <= 20) { lastY = y; setAway(false); return; }
+    if (d > 14) { lastY = y; setAway(true); }
+    else if (d < -14) { lastY = y; setAway(false); }
+  }, { passive: true });
 })();
