@@ -34,6 +34,14 @@
   .gal-thumb { inline-size: 108px; block-size: 81px; }
 }
 
+/* two-column range: largest thumbnail that keeps a 5-photo strip from scrolling */
+@media (min-width: 901px) and (max-width: 1023px) {
+  .gal-thumb { inline-size: 72px; block-size: 54px; }
+}
+@media (min-width: 1024px) {
+  .gal-thumb { inline-size: 82px; block-size: 62px; }
+}
+
 /* fullscreen viewer */
 .gal-lb { position: fixed; inset: 0; z-index: 200; display: none; background: rgba(18,17,15,.975); }
 .gal-lb.is-open { display: grid; grid-template-rows: auto 1fr; }
